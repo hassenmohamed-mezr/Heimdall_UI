@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HIMDAL</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-h"><span>Sessions</span><button class="ghost" id="newS">+ New</button></div><div id="list"></div></aside>
+<div class="app">
+  <header>
+    <button class="icon menu" id="menu" aria-label="Sessions">☰</button>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#39C6BC" stroke-width="2" aria-hidden="true"><path d="M2 16C6 9 11 6 16 6s10 3 14 10c-4 7-9 10-14 10S6 23 2 16Z"/><circle cx="16" cy="16" r="4.5" stroke="#D8B86A"/></svg>
+      HIMDAL
+    </div>
+    <span class="who" id="who">No patient selected</span>
+  </header>
+
+  <main id="chat" aria-live="polite">
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#39C6BC" stroke-width="1.5" aria-hidden="true"><path d="M2 16C6 9 11 6 16 6s10 3 14 10c-4 7-9 10-14 10S6 23 2 16Z"/><circle cx="16" cy="16" r="4.5" stroke="#D8B86A"/></svg>
+      <h1>Watch early. Act with evidence.</h1>
+      <p>Start with clinical data or a mammography image.</p>
+      <div class="actions">
+        <button class="act" id="a-clin"><b>Clinical data</b><span>Estimate one-year risk</span></button>
+        <button class="act" id="a-img"><b>Mammography image</b><span>Check for suspicious regions</span></button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="preview" id="preview"><img id="pimg" alt="Mammography preview"><span id="pname"></span><button id="pclear" aria-label="Remove image">×</button></div>
+    <div class="composer">
+      <button class="icon" id="attach" aria-label="Upload mammography image" title="Upload mammography image">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7L14 5.5a3.4 3.4 0 0 1 5 5L10.5 19a1.8 1.8 0 0 1-2.5-2.5L15.5 9"/></svg>
+      </button>
+      <button class="icon" id="form" aria-label="Enter clinical data" title="Enter clinical data">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="Message HIMDAL"></textarea>
+      <button class="send" id="send" aria-label="Send">↑</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <p class="disc">HIMDAL is an AI-assisted clinical decision-support system. Its outputs are intended to provide supporting evidence and must not be considered a definitive diagnosis. Final clinical decisions remain the responsibility of the physician.</p>
+  </footer>
+</div></div>
+
+<dialog id="pdlg">
+  <form method="dialog" id="pform">
+    <h2>Patient</h2>
+    <label>Full name<input name="name" required autocomplete="off"></label>
+    <label>Phone number<input name="phone" type="tel" required pattern="[+0-9 \-]{7,20}" title="Digits only, with an optional + or spaces"></label>
+    <p class="note">The phone number identifies the patient. Sessions are saved on this device only.</p>
+    <div class="btns"><button type="button" class="ghost" id="pcancel">Cancel</button><button class="primary">Start session</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg">
+  <form method="dialog" id="cform">
+    <h2>Clinical data</h2>
+    <label>Age group<select name="age"><option>35–39</option><option>40–44</option><option selected>45–49</option><option>50–54</option><option>55–59</option><option>60–64</option><option>65–69</option><option>70+</option></select></label>
+    <label>Breast density (BI-RADS)<select name="density"><option value="1">1 – Almost entirely fatty</option><option value="2">2 – Scattered density</option><option value="3" selected>3 – Heterogeneously dense</option><option value="4">4 – Extremely dense</option></select></label>
+    <label>First-degree relative with breast cancer<select name="family"><option value="0">No</option><option value="1">Yes</option></select></label>
+    <label>Previous breast biopsy<select name="biopsy"><option value="0">No</option><option value="1">Yes</option></select></label>
+    <label>Menopausal status<select name="meno"><option>Pre- or peri-menopausal</option><option>Post-menopausal</option></select></label>
+    <div class="btns"><button type="button" class="ghost" id="cancel">Cancel</button><button class="primary" value="go">Analyze</button></div>
+  </form>
+</dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
