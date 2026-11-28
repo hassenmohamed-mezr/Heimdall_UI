@@ -1,4 +1,8 @@
-# HIMDAL
+# HIMDAL UI
+
+This repository contains the front-end interface for the HIMDAL breast-cancer clinical decision-support project. It is the web UI only; it does not contain the clinical risk or mammography models, or the backend service.
+
+The interface includes patient sessions, a clinical-data form, and mammography image upload and result cards. API responses are mocked by default, so the displayed estimates and image scores are demo values.
 
 ## Structure
 
