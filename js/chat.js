@@ -36,7 +36,7 @@ async function requestResponse(message, clinical, image) {
       sessionId: currentSession.id,
       message,
       clinical,
-      image: image && image.url
+      image: image && image.file
     });
     const bubble = typing.querySelector('.bubble');
     if (response.text) {
@@ -51,7 +51,7 @@ async function requestResponse(message, clinical, image) {
     for (const result of response.results) {
       const renderer = tools[result.tool];
       if (!renderer) throw new Error(`No renderer registered for tool "${result.tool}".`);
-      if (image) result.image = image.url;
+      if (image && !image.isDicom) result.image = image.url;
       const html = renderer.render(result);
       appendMessage('ai', html);
     }
@@ -77,7 +77,8 @@ function send() {
     return;
   }
   let html = '';
-  if (image) html += '<img src="' + image.url + '" alt="" style="width:120px;border-radius:8px;display:block;margin-bottom:6px">';
+  if (image && !image.isDicom) html += '<img src="' + image.url + '" alt="" style="width:120px;border-radius:8px;display:block;margin-bottom:6px">';
+  else if (image) html += '<div class="note">📎 ' + escapeHtml(image.name) + '</div>';
   if (text) html += escapeHtml(text);
   appendMessage('user', html);
   input.value = '';

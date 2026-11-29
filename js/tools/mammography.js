@@ -24,21 +24,38 @@ function clearImage() {
   $('file').value = '';
 }
 
+const escapeHtml = value => String(value ?? '').replace(/[&<>]/g, character => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;'
+}[character]));
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
 const mammography = {
   id: 'mammography',
 
+  // result.data = { probability 0..1, decision, threshold, threshold_name, box_normalized [x1,y1,x2,y2] | null,
+  //                 preview (data-URI JPEG from the server), disclaimer }
   render(result) {
     const data = result.data;
-    const roi = data.roi;
-    const url = result.image;
+    const b = data.box_normalized;
+    const url = data.preview || result.image || BLANK;
+    const pc = value => (Math.round(value * 10000) / 100) + '%';
+    const roi = b
+      ? '<div class="roi" title="Model attention region (illustrative)" style="left:' + pc(b[0]) + ';top:' + pc(b[1])
+        + ';width:' + pc(b[2] - b[0]) + ';height:' + pc(b[3] - b[1]) + '"></div>'
+      : '';
+    const above = !!data.decision;
     return '<div class="card img"><h3>Mammography analysis</h3><div class="big">'
-      + Number(data.score).toFixed(2) + '</div><div>Prediction score for suspicious findings</div>'
-      + '<div class="mam"><img src="' + url + '" alt="Uploaded mammography"><div class="roi" title="Suspicious region (ROI)" style="left:'
-      + (roi.x * 100) + '%;top:' + (roi.y * 100) + '%;width:' + (roi.w * 100)
-      + '%;height:' + (roi.h * 100) + '%"></div></div>'
-      + '<div class="row"><span>Highlighted region</span><span>1 ROI</span></div>'
+      + Number(data.probability).toFixed(3) + '</div><div>Calibrated model score (0–1)</div>'
+      + '<div class="mam"><img src="' + url + '" alt="Mammogram">' + roi + '</div>'
+      + '<div class="row"><span>Decision threshold (' + escapeHtml(data.threshold_name) + ')</span><span>' + Number(data.threshold).toFixed(4) + '</span></div>'
+      + '<div class="row"><span>Result</span><span class="' + (above ? '' : 'ok') + '" style="' + (above ? 'color:var(--gold)' : '') + '">'
+      + (above ? 'Above threshold – review' : 'Below threshold') + '</span></div>'
+      + '<div class="row"><span>Highlighted region</span><span>Model attention (illustrative)</span></div>'
       + '<div class="row"><span>Tool status</span><span class="ok">Completed</span></div>'
-      + '<p class="note">The score is the model’s confidence in an image-based finding. It is separate from the clinical risk estimate. Demo values until the model is connected.</p></div>';
+      + '<p class="note">' + escapeHtml(data.disclaimer || 'Research/demo only. The score is a model output, not a diagnosis.')
+      + ' It is separate from the clinical risk estimate.</p></div>';
   },
 
   initialize({ onImageSelect, onMessage, hasCurrentSession, askForPatient }) {
@@ -50,12 +67,14 @@ const mammography = {
     $('file').onchange = async event => {
       const file = event.target.files[0];
       if (!file) return;
-      if (!file.type.startsWith('image/')) {
-        onMessage('That file isn’t an image. Upload a mammography image (JPG or PNG).');
+      const isDicom = /\.(dcm|dicom)$/i.test(file.name);
+      if (!isDicom && !file.type.startsWith('image/')) {
+        onMessage('Unsupported file. Upload a mammogram as DICOM (.dcm), PNG or JPG.');
         return;
       }
-      const url = await shrink(file);
-      selectedImage = { url, name: file.name };
+      // The ORIGINAL file is kept in `file` and is what gets analysed; `url` is only a small preview (none for DICOM).
+      const url = isDicom ? BLANK : await shrink(file);
+      selectedImage = { url, name: file.name, file, isDicom };
       $('pimg').src = url;
       $('pname').textContent = file.name;
       $('preview').style.display = 'flex';

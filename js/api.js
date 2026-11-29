@@ -3,17 +3,14 @@ const API_BASE_URL = '';
 
 function mockResponse({ message, clinical, image }) {
   if (clinical) {
-    let risk = 0.4 + Number(clinical.density) * 0.25
-      + Number(clinical.family) * 0.5
-      + Number(clinical.biopsy) * 0.3
-      + (clinical.age === '70+' ? 0.3 : 0.1);
-    risk = Math.min(risk, 9.9).toFixed(1);
+    const models = { logistic_regression: 0.011, gradient_boosting: 0.013, mlp: 0.012, random_forest: 0.014 };
+    const average = Object.values(models).reduce((a, b) => a + b, 0) / 4;
     return {
       text: '',
       results: [{
         tool: 'clinical_risk',
         status: 'completed',
-        data: { risk_1y: risk, inputs: clinical }
+        data: { risk_1y: average * 100, weighted_average: average, models, inputs: clinical }
       }]
     };
   }
@@ -24,7 +21,11 @@ function mockResponse({ message, clinical, image }) {
       results: [{
         tool: 'mammography',
         status: 'completed',
-        data: { score: 0.72, roi: { x: 0.48, y: 0.30, w: 0.22, h: 0.26 } }
+        data: {
+          probability: 0.031, decision: true, threshold: 0.0144, threshold_name: 'balanced',
+          box_normalized: [0.48, 0.30, 0.70, 0.56],
+          disclaimer: 'Demo values. Research/demo only; not a diagnosis.'
+        }
       }]
     };
   }
@@ -50,11 +51,7 @@ export async function sendMessage({ sessionId, message, clinical, image }) {
   body.append('sessionId', sessionId || '');
   body.append('message', message || '');
   if (clinical) body.append('clinical', JSON.stringify(clinical));
-  if (image) {
-    const response = await fetch(image);
-    if (!response.ok) throw new Error('Unable to prepare the mammography image.');
-    body.append('image', await response.blob(), 'mammography.jpg');
-  }
+  if (image) body.append('image', image, image.name);   // the original File (DICOM / PNG / JPG), not a resized copy
 
   const response = await fetch(`${API_BASE_URL}/api/chat`, { method: 'POST', body });
   if (!response.ok) throw new Error(`The HIMDAL service returned ${response.status}.`);

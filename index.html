@@ -42,7 +42,7 @@
       </button>
       <textarea id="input" rows="1" placeholder="Message HIMDAL"></textarea>
       <button class="send" id="send" aria-label="Send">↑</button>
-      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="file" accept="image/*,.dcm,.dicom,application/dicom" hidden>
     </div>
     <p class="disc">HIMDAL is an AI-assisted clinical decision-support system. Its outputs are intended to provide supporting evidence and must not be considered a definitive diagnosis. Final clinical decisions remain the responsibility of the physician.</p>
   </footer>
@@ -61,11 +61,17 @@
 <dialog id="dlg">
   <form method="dialog" id="cform">
     <h2>Clinical data</h2>
-    <label>Age group<select name="age"><option>35–39</option><option>40–44</option><option selected>45–49</option><option>50–54</option><option>55–59</option><option>60–64</option><option>65–69</option><option>70+</option></select></label>
-    <label>Breast density (BI-RADS)<select name="density"><option value="1">1 – Almost entirely fatty</option><option value="2">2 – Scattered density</option><option value="3" selected>3 – Heterogeneously dense</option><option value="4">4 – Extremely dense</option></select></label>
-    <label>First-degree relative with breast cancer<select name="family"><option value="0">No</option><option value="1">Yes</option></select></label>
-    <label>Previous breast biopsy<select name="biopsy"><option value="0">No</option><option value="1">Yes</option></select></label>
-    <label>Menopausal status<select name="meno"><option>Pre- or peri-menopausal</option><option>Post-menopausal</option></select></label>
+    <label>Age (years, 35–84)<input name="age" type="number" min="35" max="84" step="1" value="50" required></label>
+    <label>BMI (optional)<input name="bmi" type="number" min="10" max="80" step="0.1" placeholder="e.g. 27.5"></label>
+    <label>Has given birth<select name="has_given_birth"><option value="">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+    <label id="l-first" hidden>Age at first birth (years)<input name="age_at_first_birth" type="number" min="10" max="60" step="1" placeholder="leave empty if unknown"></label>
+    <label>Postmenopausal<select name="is_postmenopausal"><option value="">Unknown</option><option value="no">No (pre- or peri-menopausal)</option><option value="yes">Yes</option></select></label>
+    <label id="l-mtype" hidden>Menopause type<select name="menopause_type"><option value="">Unknown</option><option value="natural">Natural</option><option value="surgical">Surgical</option></select></label>
+    <label id="l-hrt" hidden>Currently on hormone therapy (HRT)<select name="currently_on_hrt"><option value="">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+    <label>First-degree relatives with breast cancer<select name="first_degree_relatives_with_breast_cancer"><option value="">Unknown</option><option value="0">None</option><option value="1">One</option><option value="2+">Two or more</option></select></label>
+    <label>Breast density (BI-RADS)<select name="breast_density"><option value="">Unknown</option><option value="almost entirely fat">A – Almost entirely fatty</option><option value="scattered fibroglandular">B – Scattered fibroglandular</option><option value="heterogeneously dense" selected>C – Heterogeneously dense</option><option value="extremely dense">D – Extremely dense</option></select></label>
+    <label>Previous breast procedure (e.g. biopsy)<select name="prior_breast_procedure"><option value="">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+    <label>Last mammogram result<select name="last_mammogram_result"><option value="">Unknown / none</option><option value="negative">Negative</option><option value="false positive">False positive</option></select></label>
     <div class="btns"><button type="button" class="ghost" id="cancel">Cancel</button><button class="primary" value="go">Analyze</button></div>
   </form>
 </dialog>
