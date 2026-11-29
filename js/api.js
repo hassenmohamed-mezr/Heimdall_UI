@@ -1,5 +1,5 @@
-const USE_MOCK = true;
-const API_BASE_URL = '';
+const USE_MOCK = false;
+const API_BASE_URL = 'http://127.0.0.1:8000';
 
 function mockResponse({ message, clinical, image }) {
   if (clinical) {
