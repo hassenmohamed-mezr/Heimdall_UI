@@ -12,6 +12,7 @@ const escapeHtml = value => String(value).replace(/[&<>]/g, character => ({
   '<': '&lt;',
   '>': '&gt;'
 }[character]));
+const messageText = value => '<div class="message-text" dir="auto">' + escapeHtml(value) + '</div>';
 
 function appendMessage(role, html, record = true) {
   $('empty').hidden = true;
@@ -30,39 +31,56 @@ function showTyping() {
 
 async function requestResponse(message, clinical, image) {
   const typing = showTyping();
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  let response;
   try {
-    await new Promise(resolve => setTimeout(resolve, 1100));
-    const response = await sendMessage({
+    response = await sendMessage({
       sessionId: currentSession.id,
       message,
       clinical,
       image: image && image.file
     });
-    const bubble = typing.querySelector('.bubble');
-    if (response.text) {
-      bubble.innerHTML = escapeHtml(response.text);
-      addMessage('ai', bubble.innerHTML);
-      if (/risk|clinical|history|density|family/i.test(message)) {
-        setTimeout(onShowClinicalForm, 1300);
-      }
-    } else {
-      typing.remove();
-    }
-    for (const result of response.results) {
-      const renderer = tools[result.tool];
-      if (!renderer) throw new Error(`No renderer registered for tool "${result.tool}".`);
-      if (image && !image.isDicom) result.image = image.url;
-      const html = renderer.render(result);
-      appendMessage('ai', html);
-    }
-  } catch (error) {
-    const errorHtml = escapeHtml(error.message);
+  } catch {
+    const failure = /[\u0600-\u06FF]/.test(message)
+      ? 'تعذّر الاتصال بالخدمة. حاول مرة أخرى.'
+      : 'The service could not be reached. Please try again.';
+    const errorHtml = messageText(failure);
     if (typing.isConnected) {
       typing.querySelector('.bubble').innerHTML = errorHtml;
       addMessage('ai', errorHtml);
     } else {
       appendMessage('ai', errorHtml);
     }
+    $('chat').scrollTop = $('chat').scrollHeight;
+    return;
+  }
+
+  const bubble = typing.querySelector('.bubble');
+  const results = Array.isArray(response.results) ? response.results : [];
+  const parts = [];
+  if (response.text) parts.push(messageText(response.text));
+  if (response.error) {
+    const notice = response.language === 'ar'
+      ? 'تعذّر إنشاء الشرح. النتائج المتاحة معروضة أدناه.'
+      : 'The explanation could not be generated. Available results are shown below.';
+    parts.push('<p class="note" role="status">' + notice + '</p>');
+  }
+  if (parts.length) {
+    const html = parts.join('');
+    bubble.innerHTML = html;
+    addMessage('ai', html);
+    if (response.text && /risk|clinical|history|density|family/i.test(message)) {
+      setTimeout(onShowClinicalForm, 1300);
+    }
+  } else {
+    typing.remove();
+  }
+  for (const result of results) {
+    const renderer = tools[result.tool];
+    if (!renderer) throw new Error(`No renderer registered for tool "${result.tool}".`);
+    if (image && !image.isDicom) result.image = image.url;
+    const html = renderer.render(result);
+    appendMessage('ai', html);
   }
   $('chat').scrollTop = $('chat').scrollHeight;
 }
@@ -78,8 +96,8 @@ function send() {
   }
   let html = '';
   if (image && !image.isDicom) html += '<img src="' + image.url + '" alt="" style="width:120px;border-radius:8px;display:block;margin-bottom:6px">';
-  else if (image) html += '<div class="note">📎 ' + escapeHtml(image.name) + '</div>';
-  if (text) html += escapeHtml(text);
+  else if (image) html += '<div class="note" dir="auto">📎 ' + escapeHtml(image.name) + '</div>';
+  if (text) html += messageText(text);
   appendMessage('user', html);
   input.value = '';
   input.style.height = 'auto';
@@ -90,12 +108,12 @@ function send() {
 }
 
 export function submitClinical(clinical) {
-  appendMessage('user', 'Clinical data submitted');
+  appendMessage('user', messageText('Clinical data submitted'));
   requestResponse('', clinical, null);
 }
 
 export function showMessage(text) {
-  appendMessage('ai', escapeHtml(text));
+  appendMessage('ai', messageText(text));
 }
 
 export function initializeChat({ getSelectedImage, clearImage, showClinicalForm }) {

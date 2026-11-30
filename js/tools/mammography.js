@@ -51,7 +51,7 @@ const mammography = {
       + '<div class="mam"><img src="' + url + '" alt="Mammogram">' + roi + '</div>'
       + '<div class="row"><span>Decision threshold (' + escapeHtml(data.threshold_name) + ')</span><span>' + Number(data.threshold).toFixed(4) + '</span></div>'
       + '<div class="row"><span>Result</span><span class="' + (above ? '' : 'ok') + '" style="' + (above ? 'color:var(--gold)' : '') + '">'
-      + (above ? 'Above threshold – review' : 'Below threshold') + '</span></div>'
+      + (above ? 'Above threshold' : 'Below threshold') + '</span></div>'
       + '<div class="row"><span>Highlighted region</span><span>Model attention (illustrative)</span></div>'
       + '<div class="row"><span>Tool status</span><span class="ok">Completed</span></div>'
       + '<p class="note">' + escapeHtml(data.disclaimer || 'Research/demo only. The score is a model output, not a diagnosis.')
