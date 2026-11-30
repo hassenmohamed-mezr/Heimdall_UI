@@ -1,4 +1,4 @@
-const USE_MOCK = true;
+const USE_MOCK = false;
 const API_BASE_URL = '';
 
 function mockResponse({ message, clinical, image }) {
