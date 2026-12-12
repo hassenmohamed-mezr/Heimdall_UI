@@ -108,6 +108,22 @@ button{cursor:pointer}
 .foot p{margin:0 0 6px;max-width:92ch}
 .foot .warn{color:#8E2B1E}
 
+/* settings */
+.icon-btn{width:44px;padding:0;display:grid;place-items:center}
+.keys{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.key{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.key-name{font-weight:500;font-variant-numeric:tabular-nums;white-space:pre}
+.key-state{flex:1;font-size:13px;color:var(--muted)}
+.key.current{border-color:var(--ink)}
+.key.current .key-state{color:var(--ink);font-weight:500}
+.key.rejected .key-state{color:#8E2B1E}
+.key.resting .key-state{color:var(--horn-ink)}
+.kform{display:flex;gap:10px;align-items:center}
+.kform .grow{flex:1;margin:0}
+.kform input{margin-top:0}
+.grow{flex:1}
+.note.bad{color:#8E2B1E}
+
 /* dialogs */
 dialog{max-height:90vh;overflow-y:auto;background:var(--paper);color:var(--ink);border:0;border-radius:16px;padding:24px;width:min(460px,92vw)}
 dialog::backdrop{background:rgba(23,36,44,.45)}

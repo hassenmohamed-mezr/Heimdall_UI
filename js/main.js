@@ -3,6 +3,7 @@ import * as store from './store.js';
 import clinical from './tools/clinical.js';
 import mammography from './tools/mammography.js';
 import { render } from './view.js';
+import * as settings from './settings.js';
 
 const $ = id => document.getElementById(id);
 
@@ -37,6 +38,7 @@ $('form').onclick = () => $('dlg').showModal();
 clinical.initialize({ open: data => chat.send({ clinical: data }) });
 mammography.initialize({ send: chat.send, say: chat.say });
 chat.initialize();
+settings.initialize();
 
 window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(render, 150); });
 render();

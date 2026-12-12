@@ -20,6 +20,9 @@
     <label class="earlier" id="earlier-wrap" hidden><span class="sr">Open an earlier patient</span>
       <select id="earlier"><option value="">Earlier patients</option></select>
     </label>
+    <button class="btn icon-btn" id="settings" aria-label="Settings" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+    </button>
     <button class="btn solid" id="add">Add patient</button>
   </div>
 </header>
@@ -102,6 +105,19 @@
     <p class="note">The phone number identifies the patient. An existing number opens her record.</p>
     <div class="btns"><button type="button" class="btn" id="pcancel">Cancel</button><button class="btn solid">Add patient</button></div>
   </form>
+</dialog>
+
+<dialog id="sdlg" aria-labelledby="sdlg-title">
+  <h2 id="sdlg-title">Groq keys</h2>
+  <p class="note">Himdal writes its replies with Groq. Add up to 10 keys: when one reaches its limit, the next ready key is used straight away. Keys are saved on this computer only; just the last four characters are shown here.</p>
+  <ul class="keys" id="keys"></ul>
+  <p class="note" id="keys-empty">No keys yet. Without a key, forms and images still get a written report.</p>
+  <form id="kform" class="kform">
+    <label class="grow"><span class="sr">Groq key</span><input id="kinput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_…"></label>
+    <button class="btn solid" id="kadd">Add key</button>
+  </form>
+  <p class="note" id="kmsg" role="status"></p>
+  <div class="btns"><span class="note grow" id="kcount"></span><button type="button" class="btn" id="sclose">Done</button></div>
 </dialog>
 
 <dialog id="dlg">

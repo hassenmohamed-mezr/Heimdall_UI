@@ -71,7 +71,7 @@ function clinical(p) {
   const f = factorLine(c.inputs);
   $('clin-note').textContent = (r === null
     ? 'No age reference available.'
-    : (r > 1 ? 'Above' : 'Not above') + ' the reference for age ' + c.inputs.age + ' (' + pct(c.reference) + ', same model with other factors unknown).')
+    : (r > 1 ? 'Above' : 'Not above') + ' the reference for age ' + c.inputs.age + ' (' + pct(c.reference) + ', the estimate at her age when nothing else is known).')
     + (f ? ' Given: ' + f + '.' : '');
   track('clin', r, r > 1);
 }

@@ -37,6 +37,7 @@ js/store.js           patients in localStorage; images in memory only
 js/level.js           level, verdict and positions (pure functions)
 js/view.js            draws everything from the store (textContent only, no HTML from data)
 js/chat.js            sends a question, the clinical form or an image; applies results
+js/settings.js        the Groq keys screen
 js/tools/             one file per backend tool: clinical.js, mammography.js
 ```
 
@@ -48,6 +49,12 @@ The HIMDAL launcher serves this folder from the backend on port 8000. To work on
 ```sh
 python -m http.server 8080
 ```
+
+## Settings: Groq keys
+
+The gear button opens the list of Groq keys (up to 10). When a key reaches its limit the backend moves to the next ready
+key by itself; a key Groq rejects is set aside. The screen shows only the last four characters of each key. Keys can be
+changed only on the computer that runs Himdal (the backend refuses other computers unless `SETTINGS_FROM_NETWORK=1`).
 
 ## Privacy
 

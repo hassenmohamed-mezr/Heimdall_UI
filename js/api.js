@@ -29,3 +29,29 @@ export async function sendMessage({ sessionId, message, clinical, image }) {
   if (!response.ok) throw new Error(`The Himdal service returned ${response.status}.`);
   return response.json();
 }
+
+// ------------------------------------------------------------------ Groq keys (settings)
+const mockKeys = { keys: [], max: 10, count: 0, current: null };
+
+async function keysCall(method, path, body) {
+  if (USE_MOCK) {
+    if (method === 'POST') {
+      if (!/^gsk_[A-Za-z0-9]{20,}$/.test(body.key)) throw new Error('This does not look like a Groq key (it starts with gsk_).');
+      mockKeys.keys.push({ id: String(Date.now()), ending: body.key.slice(-4), source: 'settings', state: 'ready', resting_seconds: 0 });
+    }
+    if (method === 'DELETE') mockKeys.keys = mockKeys.keys.filter(k => !path.endsWith('/' + k.id));
+    mockKeys.count = mockKeys.keys.length;
+    mockKeys.current = mockKeys.keys[0] ? mockKeys.keys[0].id : null;
+    return { ...mockKeys, checked: true };
+  }
+  const response = await fetch(`${API_BASE_URL}/api/settings/keys${path}`, {
+    method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.detail || `The Himdal service returned ${response.status}.`);
+  return data;
+}
+
+export const listKeys = () => keysCall('GET', '');
+export const addKey = key => keysCall('POST', '', { key });
+export const removeKey = id => keysCall('DELETE', '/' + encodeURIComponent(id));
