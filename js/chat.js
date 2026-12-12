@@ -45,9 +45,7 @@ export async function send({ message = '', clinical = null, image = null }) {
     if (tool && r.status === 'completed') tool.apply(p, r.data || {}, image);
     else if (!tool) store.say(p, 'status', 'A result from "' + r.tool + '" cannot be shown by this version of the interface.');
   }
-  if (res.text) store.say(p, 'ai', res.text);
-  if (res.error) store.say(p, 'status', res.language === 'ar'
-    ? 'تعذّر إنشاء الشرح. النتائج المتاحة معروضة.' : 'The explanation could not be generated. The available results are shown.');
+  if (res.text) store.say(p, res.error && !(res.results || []).length ? 'err' : 'ai', res.text);   // with results the text is a full report
 }
 
 export function say(text) {
