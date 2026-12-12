@@ -1,0 +1,137 @@
+// Draws the horizon and the selected patient from the store. Text only goes in through textContent.
+import * as store from './store.js';
+import { clinicalRatio, horizonX, horizonY, level, mammoRatio, pct, trackPos, verdict } from './level.js';
+import { factorLine } from './tools/clinical.js';
+
+const $ = id => document.getElementById(id);
+const when = t => (t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+const LABEL = { alert: 'above the line', watch: 'near the line', quiet: 'below the line', none: 'no signals yet' };
+
+function summary(list) {
+  const above = list.filter(p => level(p) === 'alert').length;
+  if (!list.length) return 'No patients yet today.';
+  const women = list.length === 1 ? '1 woman' : list.length + ' women';
+  return 'Today: ' + women + ' seen, ' + (above === 0 ? 'none' : above) + ' above the line.';
+}
+
+function dots(list, sel) {
+  const box = $('dots');
+  box.replaceChildren();
+  const order = [...list].sort((a, b) => a.updated - b.updated);
+  const narrow = box.parentElement.clientWidth < 640;              // phone: spread by order, not by clock time
+  const gap = Math.max(2.6, 3200 / Math.max(box.parentElement.clientWidth, 1));
+  const used = [];
+  order.forEach((p, i) => {
+    let x = narrow ? 6 + (order.length > 1 ? (i * 88) / (order.length - 1) : 44) : horizonX(p.updated);
+    while (!narrow && used.some(u => Math.abs(u - x) < gap)) x += gap;   // keep dots of the same minute apart
+    used.push(x);
+    const lv = level(p);
+    const b = document.createElement('button');
+    b.className = 'dot ' + lv + (sel && sel.id === p.id ? ' on' : '');
+    b.style.left = Math.min(x, 97) + '%';
+    b.style.top = horizonY(p) + '%';
+    b.setAttribute('aria-label', p.name + ', ' + LABEL[lv]);
+    b.setAttribute('aria-pressed', String(!!sel && sel.id === p.id));
+    b.title = p.name;
+    b.appendChild(document.createElement('i'));
+    b.onclick = () => store.select(p.id);
+    box.appendChild(b);
+  });
+  $('horizon-empty').hidden = list.length > 0;
+}
+
+function earlier(list) {
+  const sel = $('earlier');
+  $('earlier-wrap').hidden = !list.length;
+  sel.replaceChildren(new Option('Earlier patients (' + list.length + ')', ''));
+  list.forEach(p => sel.add(new Option(p.name + ', ' + new Date(p.updated).toLocaleDateString(), p.id)));
+}
+
+function track(prefix, ratio, above) {
+  const sig = $(prefix), mark = $(prefix + '-mark');
+  const pos = trackPos(ratio);
+  sig.classList.toggle('has', pos !== null);
+  sig.classList.toggle('above', !!above);
+  if (pos !== null) mark.style.left = pos + '%';
+}
+
+function clinical(p) {
+  const c = p.clinical, r = clinicalRatio(c);
+  $('clin-when').textContent = c ? when(c.at) : '';
+  $('clin-value').textContent = c ? pct(c.risk) : 'No data';
+  $('clin-value').classList.toggle('empty', !c);
+  const tick = $('clin-tick');
+  tick.style.left = '50%';
+  tick.hidden = !!c && r === null;
+  if (!c) {
+    $('clin-note').textContent = 'Enter clinical data to estimate her one-year risk.';
+    track('clin', null);
+    return;
+  }
+  const f = factorLine(c.inputs);
+  $('clin-note').textContent = (r === null
+    ? 'No age reference available.'
+    : (r > 1 ? 'Above' : 'Not above') + ' the reference for age ' + c.inputs.age + ' (' + pct(c.reference) + ', same model with other factors unknown).')
+    + (f ? ' Given: ' + f + '.' : '');
+  track('clin', r, r > 1);
+}
+
+function mammo(p) {
+  const m = p.mammo, r = mammoRatio(m);
+  $('mam-when').textContent = m ? when(m.at) : '';
+  $('mam-value').textContent = m ? m.probability.toFixed(3) : 'No image';
+  $('mam-value').classList.toggle('empty', !m);
+  $('mam-value').classList.toggle('alert', !!m && m.decision);
+  $('mam').classList.toggle('alert', !!m && m.decision);
+  $('mam-note').textContent = m
+    ? (m.decision ? 'Above' : 'Below') + ' the ' + m.threshold_name.replace('_', ' ') + ' threshold (' + m.threshold.toFixed(4) + ').'
+    : 'Upload a mammogram (DICOM, PNG or JPG) to add the second signal.';
+  track('mam', r, m && m.decision);
+
+  const img = store.image(p.id), el = $('film-img'), roi = $('roi');
+  $('film').hidden = !m && !img;
+  $('frame').hidden = !(img && img.url);
+  if (img && img.url) el.src = img.url; else el.removeAttribute('src');
+  el.alt = m ? 'Mammogram' + (img && img.box ? ' with the region the model looked at marked' : '') : '';
+  roi.hidden = !(img && img.box);
+  if (img && img.box) {
+    const [x1, y1, x2, y2] = img.box;
+    Object.assign(roi.style, { left: x1 * 100 + '%', top: y1 * 100 + '%', width: (x2 - x1) * 100 + '%', height: (y2 - y1) * 100 + '%' });
+  }
+  $('film-cap').textContent = !m ? ''
+    : !img ? 'Image not kept after reload. Upload it again to view it.'
+    : img.box ? 'Where the model looked. Shown only because the score is above the threshold.'
+    : 'No region marked: the score is below the threshold.';
+}
+
+function thread(p) {
+  const box = $('thread');
+  box.replaceChildren(...p.messages.map(m => {
+    const el = document.createElement('p');
+    el.className = 'msg ' + m.role;
+    el.dir = 'auto';
+    el.textContent = m.text;
+    return el;
+  }));
+  box.scrollTop = box.scrollHeight;
+}
+
+export function render() {
+  const list = store.today(), sel = store.current();
+  $('summary').textContent = summary(list);
+  dots(list, sel);
+  earlier(store.earlier());
+  $('nopatient').hidden = !!sel;
+  $('patient').hidden = !sel;
+  if (!sel) return;
+  $('pname').textContent = sel.name;
+  const age = sel.clinical && sel.clinical.inputs && sel.clinical.inputs.age;
+  $('pmeta').textContent = (age ? 'Age ' + age + ', ' : '') + sel.phone;
+  const v = verdict(sel);
+  $('verdict').textContent = v.title;
+  $('verdict').className = 'verdict ' + v.tone;
+  $('why').textContent = v.why;
+  clinical(sel);
+  mammo(sel);
+  thread(sel);
+}

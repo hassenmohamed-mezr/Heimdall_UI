@@ -1,26 +1,21 @@
-const $ = id => document.getElementById(id);
-const escapeHtml = value => String(value ?? '').replace(/[&<>]/g, character => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;'
-}[character]));
+import { update } from '../store.js';
 
-// Form values -> the exact field names/types the clinical risk tool (SUPMT.predict_patient) expects.
-const yesNo = value => (value === 'yes' ? true : value === 'no' ? false : null);
-const text = value => (value === '' || value == null ? null : value);
-const number = value => (value === '' || value == null ? null : Number(value));
+// Form values -> the exact field names/types the clinical risk tool expects.
+const yesNo = v => (v === 'yes' ? true : v === 'no' ? false : null);
+const text = v => (v === '' || v == null ? null : v);
+const number = v => (v === '' || v == null ? null : Number(v));
 
 export function toPatient(form) {
-  const postmenopausal = yesNo(form.is_postmenopausal);
-  const gaveBirth = yesNo(form.has_given_birth);
+  const post = yesNo(form.is_postmenopausal);
+  const birth = yesNo(form.has_given_birth);
   return {
     age: number(form.age),
     bmi: number(form.bmi),
-    has_given_birth: gaveBirth,
-    age_at_first_birth: gaveBirth === true ? number(form.age_at_first_birth) : null,
-    is_postmenopausal: postmenopausal,
-    menopause_type: postmenopausal === true ? text(form.menopause_type) : null,
-    currently_on_hrt: postmenopausal === true ? yesNo(form.currently_on_hrt) : null,
+    has_given_birth: birth,
+    age_at_first_birth: birth === true ? number(form.age_at_first_birth) : null,
+    is_postmenopausal: post,
+    menopause_type: post === true ? text(form.menopause_type) : null,
+    currently_on_hrt: post === true ? yesNo(form.currently_on_hrt) : null,
     first_degree_relatives_with_breast_cancer: text(form.first_degree_relatives_with_breast_cancer),
     breast_density: text(form.breast_density),
     prior_breast_procedure: yesNo(form.prior_breast_procedure),
@@ -28,60 +23,47 @@ export function toPatient(form) {
   };
 }
 
-const MODEL_NAMES = {
-  logistic_regression: 'Logistic Regression',
-  gradient_boosting: 'Gradient Boosting',
-  mlp: 'MLP',
-  random_forest: 'Random Forest'
-};
-const show = value => (value === null || value === undefined ? 'Unknown' : value === true ? 'Yes' : value === false ? 'No' : value);
-const pct = value => (Number(value) * 100).toFixed(2) + '%';
+const DENSITY = { 'almost entirely fat': 'A', 'scattered fibroglandular': 'B', 'heterogeneously dense': 'C', 'extremely dense': 'D' };
 
-const clinical = {
+// One short line of the factors that were given, for the signal note.
+export function factorLine(inputs = {}) {
+  const out = [];
+  if (inputs.breast_density) out.push('density ' + DENSITY[inputs.breast_density]);
+  const rel = inputs.first_degree_relatives_with_breast_cancer;
+  if (rel === '1') out.push('one first-degree relative');
+  if (rel === '2+') out.push('two or more first-degree relatives');
+  if (inputs.prior_breast_procedure === true) out.push('prior breast procedure');
+  if (inputs.currently_on_hrt === true) out.push('on HRT');
+  if (inputs.last_mammogram_result === 'false positive') out.push('previous false positive');
+  return out.join(', ');
+}
+
+export default {
   id: 'clinical_risk',
 
-  // result.data = { risk_1y: <percent, weighted average>, models: {name: probability 0..1}, weighted_average: 0..1, inputs: {...patient} }
-  render(result) {
-    const data = result.data;
-    const inputs = data.inputs || {};
-    const models = Object.entries(data.models || {})
-      .map(([key, value]) => '<div class="row"><span>' + escapeHtml(MODEL_NAMES[key] || key) + '</span><span>' + pct(value) + '</span></div>')
-      .join('');
-    return '<div class="card"><h3>Clinical analysis</h3><div class="big">'
-      + Number(data.risk_1y).toFixed(2) + '%</div><div>Estimated one-year risk (average of Logistic Regression and Gradient Boosting)</div>'
-      + models
-      + '<div class="row"><span>Age</span><span>' + escapeHtml(show(inputs.age)) + '</span></div>'
-      + '<div class="row"><span>Breast density</span><span>' + escapeHtml(show(inputs.breast_density)) + '</span></div>'
-      + '<div class="row"><span>Relatives with breast cancer</span><span>' + escapeHtml(show(inputs.first_degree_relatives_with_breast_cancer)) + '</span></div>'
-      + '<div class="row"><span>Previous breast procedure</span><span>' + escapeHtml(show(inputs.prior_breast_procedure)) + '</span></div>'
-      + '<div class="row"><span>Tool status</span><span class="ok">Completed</span></div>'
-      + '<p class="note">Model-generated estimate, not a clinical diagnosis.</p></div>';
+  // data = { weighted_average 0..1, age_reference 0..1 | null, models, inputs }
+  apply(patient, data) {
+    update(patient, { clinical: {
+      risk: Number(data.weighted_average),
+      reference: data.age_reference == null ? null : Number(data.age_reference),
+      inputs: data.inputs || {},
+      at: Date.now()
+    } });
   },
 
-  initialize({ onClinicalSubmit, hasCurrentSession, askForPatient, showClinicalForm }) {
-    $('form').onclick = $('a-clin').onclick = () => {
-      if (hasCurrentSession()) showClinicalForm();
-      else askForPatient(showClinicalForm);
-    };
-    $('cancel').onclick = () => $('dlg').close();
-
-    // Conditional fields: only valid when the answer makes them applicable (the tool rejects them otherwise).
-    const form = $('cform');
+  initialize({ open }) {
+    const form = document.getElementById('cform');
+    document.getElementById('cancel').onclick = () => document.getElementById('dlg').close();
     const sync = () => {
       const birth = form.elements.has_given_birth.value === 'yes';
       const post = form.elements.is_postmenopausal.value === 'yes';
-      $('l-first').hidden = !birth;
-      $('l-mtype').hidden = !post;
-      $('l-hrt').hidden = !post;
+      document.getElementById('l-first').hidden = !birth;
+      document.getElementById('l-mtype').hidden = !post;
+      document.getElementById('l-hrt').hidden = !post;
     };
     form.elements.has_given_birth.addEventListener('change', sync);
     form.elements.is_postmenopausal.addEventListener('change', sync);
     sync();
-
-    form.addEventListener('submit', () => {
-      onClinicalSubmit(toPatient(Object.fromEntries(new FormData(form))));
-    });
+    form.addEventListener('submit', () => open(toPatient(Object.fromEntries(new FormData(form)))));
   }
 };
-
-export default clinical;

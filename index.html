@@ -3,59 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HIMDAL</title>
+<title>Himdal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<div class="shell">
-<aside class="side" id="side"><div class="side-h"><span>Sessions</span><button class="ghost" id="newS">+ New</button></div><div id="list"></div></aside>
-<div class="app">
-  <header>
-    <button class="icon menu" id="menu" aria-label="Sessions">☰</button>
-    <div class="brand">
-      <svg viewBox="0 0 32 32" fill="none" stroke="#39C6BC" stroke-width="2" aria-hidden="true"><path d="M2 16C6 9 11 6 16 6s10 3 14 10c-4 7-9 10-14 10S6 23 2 16Z"/><circle cx="16" cy="16" r="4.5" stroke="#D8B86A"/></svg>
-      HIMDAL
-    </div>
-    <span class="who" id="who">No patient selected</span>
-  </header>
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="20" viewBox="0 0 34 20" fill="none" aria-hidden="true"><path d="M1 10C6 3.5 11 1 17 1s11 2.5 16 9c-5 6.5-10 9-16 9S6 16.5 1 10Z" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="10" r="3.6" fill="#D9930F"/></svg>
+    <span>Himdal</span>
+  </div>
+  <p class="summary" id="summary" aria-live="polite"></p>
+  <div class="top-actions">
+    <label class="earlier" id="earlier-wrap" hidden><span class="sr">Open an earlier patient</span>
+      <select id="earlier"><option value="">Earlier patients</option></select>
+    </label>
+    <button class="btn solid" id="add">Add patient</button>
+  </div>
+</header>
 
-  <main id="chat" aria-live="polite">
-    <div class="empty" id="empty">
-      <svg viewBox="0 0 32 32" fill="none" stroke="#39C6BC" stroke-width="1.5" aria-hidden="true"><path d="M2 16C6 9 11 6 16 6s10 3 14 10c-4 7-9 10-14 10S6 23 2 16Z"/><circle cx="16" cy="16" r="4.5" stroke="#D8B86A"/></svg>
-      <h1>Watch early. Act with evidence.</h1>
-      <p>Start with clinical data or a mammography image.</p>
-      <div class="actions">
-        <button class="act" id="a-clin"><b>Clinical data</b><span>Estimate one-year risk</span></button>
-        <button class="act" id="a-img"><b>Mammography image</b><span>Check for suspicious regions</span></button>
+<section class="horizon" id="horizon" aria-label="Today's patients against the decision threshold">
+  <div class="zone" aria-hidden="true"></div>
+  <div class="line" aria-hidden="true"></div>
+  <span class="tag above" aria-hidden="true">Above the line: needs review</span>
+  <span class="tag below" aria-hidden="true">Below the line</span>
+  <span class="tag am" aria-hidden="true">Morning</span>
+  <span class="tag pm" aria-hidden="true">Evening</span>
+  <p class="horizon-empty" id="horizon-empty">No patients seen today. Add the first one to start the watch.</p>
+  <div id="dots"></div>
+</section>
+
+<main class="detail" id="detail">
+  <section class="nopatient" id="nopatient">
+    <p class="big-line">Select a patient on the line, or add one.</p>
+    <p class="muted">Each dot is a woman seen today. Dots rise above the line only when a signal crosses its threshold.</p>
+  </section>
+
+  <div class="patient" id="patient" hidden>
+    <section class="story" aria-label="Selected patient">
+      <div class="who">
+        <h1 id="pname" dir="auto"></h1>
+        <span class="muted" id="pmeta"></span>
       </div>
-    </div>
-  </main>
+      <p class="verdict" id="verdict"></p>
+      <p class="why" id="why"></p>
+      <div class="actions">
+        <button class="btn" id="form">Enter clinical data</button>
+        <button class="btn" id="attach">Upload mammogram</button>
+        <input type="file" id="file" accept="image/*,.dcm,.dicom,application/dicom" hidden>
+        <button class="link" id="remove">Remove patient</button>
+      </div>
 
-  <footer>
-    <div class="preview" id="preview"><img id="pimg" alt="Mammography preview"><span id="pname"></span><button id="pclear" aria-label="Remove image">×</button></div>
-    <div class="composer">
-      <button class="icon" id="attach" aria-label="Upload mammography image" title="Upload mammography image">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7L14 5.5a3.4 3.4 0 0 1 5 5L10.5 19a1.8 1.8 0 0 1-2.5-2.5L15.5 9"/></svg>
-      </button>
-      <button class="icon" id="form" aria-label="Enter clinical data" title="Enter clinical data">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
-      </button>
-      <textarea id="input" rows="1" placeholder="Message HIMDAL"></textarea>
-      <button class="send" id="send" aria-label="Send">↑</button>
-      <input type="file" id="file" accept="image/*,.dcm,.dicom,application/dicom" hidden>
-    </div>
-    <p class="note" id="storewarn" role="alert" hidden>Browser storage is full, so this session could not be saved. Delete old sessions from the list.</p>
-    <p class="disc">HIMDAL is an AI-assisted clinical decision-support system. Its outputs are intended to provide supporting evidence and must not be considered a definitive diagnosis. Final clinical decisions remain the responsibility of the physician.</p>
-  </footer>
-</div></div>
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <form class="ask" id="ask">
+        <label class="grow"><span class="sr">Ask Himdal about this patient</span>
+          <textarea id="input" rows="1" dir="auto" placeholder="Ask about this patient"></textarea></label>
+        <button class="btn" id="send">Ask</button>
+      </form>
+    </section>
+
+    <section class="signals" aria-label="Signals">
+      <div class="sig" id="clin">
+        <div class="sig-head"><span>Clinical risk, next 12 months</span><span id="clin-when"></span></div>
+        <div class="sig-value" id="clin-value">No data</div>
+        <div class="track" aria-hidden="true">
+          <span class="rail"></span><span class="tick" id="clin-tick"></span><span class="mark" id="clin-mark"></span>
+        </div>
+        <p class="sig-note" id="clin-note">Enter clinical data to estimate her one-year risk.</p>
+      </div>
+      <div class="sig" id="mam">
+        <div class="sig-head"><span>Mammogram score</span><span id="mam-when"></span></div>
+        <div class="sig-value" id="mam-value">No image</div>
+        <div class="track" aria-hidden="true">
+          <span class="rail"></span><span class="over"></span><span class="tick mid"></span><span class="mark" id="mam-mark"></span>
+        </div>
+        <p class="sig-note" id="mam-note">Upload a mammogram (DICOM, PNG or JPG) to add the second signal.</p>
+      </div>
+      <figure class="film" id="film">
+        <div class="frame" id="frame"><img id="film-img" alt=""><span class="roi" id="roi" hidden></span></div>
+        <figcaption id="film-cap"></figcaption>
+      </figure>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <p class="warn" id="storewarn" role="alert" hidden>Browser storage is full, so the last change was not saved. Remove patients you no longer need.</p>
+  <p>Decision support, not a diagnosis. The physician decides. The marked region shows where the model looked; it is not a confirmed lesion. Patient details are kept in this browser only.</p>
+</footer>
 
 <dialog id="pdlg">
   <form method="dialog" id="pform">
-    <h2>Patient</h2>
-    <label>Full name<input name="name" required autocomplete="off"></label>
+    <h2>Add patient</h2>
+    <label>Full name<input name="name" required autocomplete="off" dir="auto"></label>
     <label>Phone number<input name="phone" type="tel" required pattern="[+0-9 \-]{7,20}" title="Digits only, with an optional + or spaces"></label>
-    <p class="note">The phone number identifies the patient. Sessions are saved on this device only.</p>
-    <div class="btns"><button type="button" class="ghost" id="pcancel">Cancel</button><button class="primary">Start session</button></div>
+    <p class="note">The phone number identifies the patient. An existing number opens her record.</p>
+    <div class="btns"><button type="button" class="btn" id="pcancel">Cancel</button><button class="btn solid">Add patient</button></div>
   </form>
 </dialog>
 
@@ -73,7 +118,7 @@
     <label>Breast density (BI-RADS)<select name="breast_density"><option value="">Unknown</option><option value="almost entirely fat">A – Almost entirely fatty</option><option value="scattered fibroglandular">B – Scattered fibroglandular</option><option value="heterogeneously dense">C – Heterogeneously dense</option><option value="extremely dense">D – Extremely dense</option></select></label>
     <label>Previous breast procedure (e.g. biopsy)<select name="prior_breast_procedure"><option value="">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></label>
     <label>Last mammogram result<select name="last_mammogram_result"><option value="">Unknown / none</option><option value="negative">Negative</option><option value="false positive">False positive</option></select></label>
-    <div class="btns"><button type="button" class="ghost" id="cancel">Cancel</button><button class="primary" value="go">Analyze</button></div>
+    <div class="btns"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn solid" value="go">Estimate risk</button></div>
   </form>
 </dialog>
 <script type="module" src="js/main.js"></script>

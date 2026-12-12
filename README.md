@@ -1,38 +1,64 @@
 # HIMDAL UI
 
-This repository contains the front-end interface for the HIMDAL breast-cancer clinical decision-support project. It is the web UI only; it does not contain the clinical risk or mammography models, or the backend service.
+The doctor-facing interface of HIMDAL, the breast-cancer decision-support project. It holds no models and no
+backend; it calls the HIMDAL backend at `/api/chat`.
 
-The interface includes patient sessions, a clinical-data form, and mammography image upload and result cards. It calls the HIMDAL backend (`/api/chat`); set `USE_MOCK = true` in `js/api.js` to work on the UI with demo values and no backend.
+## The idea
 
-Sessions are kept in the browser's local storage on this device only (patient name and phone included, not encrypted). Images are not stored; a saved session shows the result cards without the picture.
+Heimdall is the watchman who sees trouble coming from far away. The screen works the same way:
+
+- **The horizon.** Every woman seen today is a dot on one strip. The black line is the decision threshold.
+  Dots stay below it, quiet and grey, unless a signal crosses its threshold; only then a dot rises into the
+  amber band. Horizontal position is the time of the visit.
+- **One patient at a time.** Selecting a dot shows a one-line verdict, the two signals and the conversation.
+- **Amber means something.** It appears only above the line: the dot, the mammogram score, the region box.
+  Below the threshold no region is drawn at all.
+
+| Level | When | Where on the horizon |
+| --- | --- | --- |
+| Above the line | Mammogram score at or above its decision threshold (the model's own decision) | In the amber band |
+| Near the line | Clinical risk above the age reference | Just below the line |
+| Below the line | At least one signal, none above its reference | Lower, the lower the signals |
+| No signals yet | Nothing entered | At the bottom, dashed |
+
+The **age reference** is the same clinical model's estimate for a woman of the same age with every other factor
+unknown (the backend returns it as `age_reference`). It is a reference point, not a population statistic.
+
+The verdicts describe where a patient stands; they never recommend a test or treatment. The physician decides.
 
 ## Structure
 
 ```text
-himdal/
-├── index.html
-├── css/styles.css
-└── js/
-    ├── main.js
-    ├── api.js
-    ├── sessions.js
-    ├── chat.js
-    └── tools/
-        ├── index.js
-        ├── clinical.js
-        └── mammography.js
+index.html            header, horizon, selected patient, dialogs
+css/styles.css        tokens at the top (fog, paper, ink, horn)
+js/main.js            wiring
+js/api.js             POST /api/chat  (USE_MOCK = true for demo values without a backend)
+js/store.js           patients in localStorage; images in memory only
+js/level.js           level, verdict and positions (pure functions)
+js/view.js            draws everything from the store (textContent only, no HTML from data)
+js/chat.js            sends a question, the clinical form or an image; applies results
+js/tools/             one file per backend tool: clinical.js, mammography.js
 ```
 
 ## Run
 
-Normally the HIMDAL launcher serves this UI from the backend on port 8000. To work on the UI alone, set `USE_MOCK = true` in `js/api.js` and serve the folder (ES modules do not work from `file://`):
+The HIMDAL launcher serves this folder from the backend on port 8000. To work on the UI alone, set
+`USE_MOCK = true` in `js/api.js` and serve the folder (ES modules do not work from `file://`):
 
 ```sh
 python -m http.server 8080
 ```
 
-## How to add a new tool
+## Privacy
 
-1. Add `js/tools/<tool-name>.js` with a default export object containing `id` and `render(result)`.
-2. Register the object in `js/tools/index.js` using its backend tool id.
-3. Return results using that id from the API; chat renders registered tools separately.
+Patient name, phone, signals and messages are kept in this browser's local storage, unencrypted, on this device
+only. Images are never stored; the last image of a patient stays in memory until the page is reloaded. Use
+synthetic data for demonstrations.
+
+## Add a tool
+
+1. Add `js/tools/<name>.js` exporting `{ id, apply(patient, data) }`, where `id` is the backend tool id.
+2. Register it in `js/tools/index.js`.
+3. Show its signal in `js/view.js` and, if it changes the level, in `js/level.js`.
+
+The font is Alexandria (Google Fonts, SIL Open Font License); without internet the system font is used.

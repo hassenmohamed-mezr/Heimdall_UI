@@ -1,132 +1,75 @@
+// Sends one request (a question, the clinical form or an image) for the selected patient and applies the results.
 import { sendMessage } from './api.js';
-import { addMessage, askForPatient, currentSession } from './sessions.js';
+import * as store from './store.js';
 import tools from './tools/index.js';
 
 const $ = id => document.getElementById(id);
-let selectedImageGetter = () => null;
-let clearSelectedImage = () => {};
-let onShowClinicalForm = () => {};
+const BUSY_IDS = ['send', 'form', 'attach'];
+let busy = false;
 
-const escapeHtml = value => String(value).replace(/[&<>]/g, character => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;'
-}[character]));
-const messageText = value => '<div class="message-text" dir="auto">' + escapeHtml(value) + '</div>';
-
-function appendMessage(role, html, record = true) {
-  $('empty').hidden = true;
-  if (record) addMessage(role, html);
-  const message = document.createElement('div');
-  message.className = 'msg ' + role;
-  message.innerHTML = '<div class="bubble">' + html + '</div>';
-  $('chat').appendChild(message);
-  $('chat').scrollTop = $('chat').scrollHeight;
-  return message;
+function setBusy(on, text) {
+  busy = on;
+  BUSY_IDS.forEach(id => { $(id).disabled = on; });
+  const status = $('thread-status');
+  if (status) status.remove();
+  if (on) {
+    const el = document.createElement('p');
+    el.id = 'thread-status';
+    el.className = 'msg status';
+    el.textContent = text;
+    $('thread').hidden = false;
+    $('thread').appendChild(el);
+    $('thread').scrollTop = $('thread').scrollHeight;
+  }
 }
 
-function showTyping() {
-  return appendMessage('ai', '<span class="dots"><span></span><span></span><span></span></span>', false);
-}
-
-async function requestResponse(message, clinical, image) {
-  const typing = showTyping();
-  let response;
+export async function send({ message = '', clinical = null, image = null }) {
+  const p = store.current();
+  if (!p || busy) return;
+  if (message) store.say(p, 'user', message);
+  if (clinical) store.say(p, 'user', 'Clinical data entered (age ' + clinical.age + ').');
+  if (image) store.say(p, 'user', 'Mammogram uploaded: ' + image.name);
+  setBusy(true, image ? 'Analysing the mammogram…' : clinical ? 'Estimating the risk…' : 'Himdal is thinking…');
+  let res;
   try {
-    response = await sendMessage({
-      sessionId: currentSession.id,
-      message,
-      clinical,
-      image: image && image.file
-    });
-  } catch {
-    const failure = /[\u0600-\u06FF]/.test(message)
-      ? 'تعذّر الاتصال بالخدمة. حاول مرة أخرى.'
-      : 'The service could not be reached. Please try again.';
-    const errorHtml = messageText(failure);
-    if (typing.isConnected) {
-      typing.querySelector('.bubble').innerHTML = errorHtml;
-      addMessage('ai', errorHtml);
-    } else {
-      appendMessage('ai', errorHtml);
-    }
-    $('chat').scrollTop = $('chat').scrollHeight;
+    res = await sendMessage({ sessionId: p.id, message, clinical, image: image && image.file });
+  } catch (e) {
+    setBusy(false);
+    const ar = /[؀-ۿ]/.test(message);
+    store.say(p, 'err', ar ? 'تعذّر الاتصال بخدمة هايمدال. تأكد أنها تعمل ثم حاول مرة أخرى.' : 'The Himdal service could not be reached. Check that it is running, then try again.');
     return;
   }
-
-  const bubble = typing.querySelector('.bubble');
-  const results = Array.isArray(response.results) ? response.results : [];
-  const parts = [];
-  if (response.text) parts.push(messageText(response.text));
-  if (response.error) {
-    const notice = response.language === 'ar'
-      ? 'تعذّر إنشاء الشرح. النتائج المتاحة معروضة أدناه.'
-      : 'The explanation could not be generated. Available results are shown below.';
-    parts.push('<p class="note" role="status">' + notice + '</p>');
+  setBusy(false);
+  for (const r of Array.isArray(res.results) ? res.results : []) {
+    const tool = tools[r.tool];
+    if (tool && r.status === 'completed') tool.apply(p, r.data || {}, image);
+    else if (!tool) store.say(p, 'status', 'A result from "' + r.tool + '" cannot be shown by this version of the interface.');
   }
-  if (parts.length) {
-    const html = parts.join('');
-    bubble.innerHTML = html;
-    addMessage('ai', html);
-  } else {
-    typing.remove();
-  }
-  for (const result of results) {
-    const renderer = tools[result.tool];
-    if (!renderer) {                                   // unknown tool: say so and keep showing the other results
-      appendMessage('ai', '<p class="note" role="status">A result from "' + escapeHtml(result.tool) + '" cannot be displayed by this version of the interface.</p>');
-      continue;
-    }
-    if (image && !image.isDicom) result.image = image.url;
-    appendMessage('ai', renderer.render(result));
-  }
-  $('chat').scrollTop = $('chat').scrollHeight;
+  if (res.text) store.say(p, 'ai', res.text);
+  if (res.error) store.say(p, 'status', res.language === 'ar'
+    ? 'تعذّر إنشاء الشرح. النتائج المتاحة معروضة.' : 'The explanation could not be generated. The available results are shown.');
 }
 
-function send() {
+export function say(text) {
+  const p = store.current();
+  if (p) store.say(p, 'err', text);
+}
+
+export function initialize() {
   const input = $('input');
-  const text = input.value.trim();
-  const image = selectedImageGetter();
-  if (!text && !image) return;
-  if (!currentSession) {
-    askForPatient(send);
-    return;
-  }
-  let html = '';
-  if (image && !image.isDicom) html += '<img src="' + image.url + '" alt="" style="width:120px;border-radius:8px;display:block;margin-bottom:6px">';
-  else if (image) html += '<div class="note" dir="auto">📎 ' + escapeHtml(image.name) + '</div>';
-  if (text) html += messageText(text);
-  appendMessage('user', html);
-  input.value = '';
-  input.style.height = 'auto';
-  if (image) {
-    clearSelectedImage();
-  }
-  requestResponse(text, null, image);
-}
-
-export function submitClinical(clinical) {
-  appendMessage('user', messageText('Clinical data submitted'));
-  requestResponse('', clinical, null);
-}
-
-export function showMessage(text) {
-  appendMessage('ai', messageText(text));
-}
-
-export function initializeChat({ getSelectedImage, clearImage, showClinicalForm }) {
-  selectedImageGetter = getSelectedImage;
-  clearSelectedImage = clearImage;
-  onShowClinicalForm = showClinicalForm;
-  $('send').onclick = send;
-  $('input').addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      send();
-    }
+  const submit = () => {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    input.style.height = '';
+    send({ message: text });
+  };
+  $('ask').addEventListener('submit', e => { e.preventDefault(); submit(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
   });
-  $('input').addEventListener('input', () => {
-    $('input').style.height = 'auto';
-    $('input').style.height = $('input').scrollHeight + 'px';
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = input.scrollHeight + 'px';
   });
 }
