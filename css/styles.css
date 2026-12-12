@@ -39,6 +39,7 @@ button{cursor:pointer}
 .tag.above{right:20px;top:calc(var(--horizon) - 30px);color:var(--horn-ink);font-weight:500}
 .tag.below{right:20px;top:calc(var(--horizon) + 10px)}
 .tag.am{left:20px;bottom:12px}.tag.pm{right:20px;bottom:12px}
+.horizon.by-order .tag.am,.horizon.by-order .tag.pm{display:none}   /* order, not clock: no morning/evening */
 .horizon-empty{position:absolute;left:0;right:0;top:calc(var(--horizon) + 44px);margin:0;text-align:center;color:var(--muted)}
 .dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:transparent;display:grid;place-items:center;
   transition:top .6s cubic-bezier(.2,.7,.2,1)}

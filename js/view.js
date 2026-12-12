@@ -20,11 +20,15 @@ function dots(list, sel) {
   const order = [...list].sort((a, b) => a.updated - b.updated);
   const narrow = box.parentElement.clientWidth < 640;              // phone: spread by order, not by clock time
   const gap = Math.max(2.6, 3200 / Math.max(box.parentElement.clientWidth, 1));
-  const used = [];
+  // Wide screens place dots by the time of the visit; when visits bunch up (an evening clinic, or many in a few
+  // minutes) and would overflow the right edge, spread them by order instead so no dot hides another.
+  let xs = order.map(p => horizonX(p.updated));
+  for (let i = 1; i < xs.length; i++) xs[i] = Math.max(xs[i], xs[i - 1] + gap);
+  const spread = narrow || (xs.length && xs[xs.length - 1] > 97);
+  if (spread) xs = order.map((p, i) => 6 + (order.length > 1 ? (i * 88) / (order.length - 1) : 44));
+  $('horizon').classList.toggle('by-order', spread);
   order.forEach((p, i) => {
-    let x = narrow ? 6 + (order.length > 1 ? (i * 88) / (order.length - 1) : 44) : horizonX(p.updated);
-    while (!narrow && used.some(u => Math.abs(u - x) < gap)) x += gap;   // keep dots of the same minute apart
-    used.push(x);
+    const x = xs[i];
     const lv = level(p);
     const b = document.createElement('button');
     b.className = 'dot ' + lv + (sel && sel.id === p.id ? ' on' : '');
