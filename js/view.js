@@ -84,7 +84,8 @@ function mammo(p) {
   $('mam-value').classList.toggle('alert', !!m && m.decision);
   $('mam').classList.toggle('alert', !!m && m.decision);
   $('mam-note').textContent = m
-    ? (m.decision ? 'Above' : 'Below') + ' the ' + m.threshold_name.replace('_', ' ') + ' threshold (' + m.threshold.toFixed(4) + ').'
+    ? (m.decision ? 'Above' : 'Below') + ' the alert threshold (' + m.threshold.toFixed(4) + ')'
+      + (m.threshold_name === 'high_sensitivity' ? ', more sensitive setting.' : m.threshold_name === 'high_specificity' ? ', more specific setting.' : '.')
     : 'Upload a mammogram (DICOM, PNG or JPG) to add the second signal.';
   track('mam', r, m && m.decision);
 

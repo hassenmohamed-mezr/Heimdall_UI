@@ -49,7 +49,7 @@ export function verdict(p) {
   const clinAbove = clinicalRatio(c) > 1;
   if (lv === 'alert') {
     return { tone: 'alert', title: 'Above the line. Needs your review.',
-      why: 'The mammogram score is above the ' + m.threshold_name.replace('_', ' ') + ' decision threshold.'
+      why: 'The mammogram score is above the alert threshold.'
         + (clinAbove ? ' Her clinical risk is also above the reference for her age.' : c ? ' Her clinical risk is not above the reference for her age.' : ' No clinical data yet.') };
   }
   if (lv === 'watch') {
