@@ -48,7 +48,7 @@ const clinical = {
       .map(([key, value]) => '<div class="row"><span>' + escapeHtml(MODEL_NAMES[key] || key) + '</span><span>' + pct(value) + '</span></div>')
       .join('');
     return '<div class="card"><h3>Clinical analysis</h3><div class="big">'
-      + Number(data.risk_1y).toFixed(2) + '%</div><div>Estimated one-year risk (average of 4 models)</div>'
+      + Number(data.risk_1y).toFixed(2) + '%</div><div>Estimated one-year risk (average of Logistic Regression and Gradient Boosting)</div>'
       + models
       + '<div class="row"><span>Age</span><span>' + escapeHtml(show(inputs.age)) + '</span></div>'
       + '<div class="row"><span>Breast density</span><span>' + escapeHtml(show(inputs.breast_density)) + '</span></div>'
