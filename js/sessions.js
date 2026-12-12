@@ -20,11 +20,19 @@ export function loadSessions() {
   return sessions;
 }
 
+// Images are never stored: a mammogram preview is 100+ KB of base64 and would fill the ~5 MB browser storage
+// after a few analyses. Stored messages keep the result card; the picture is replaced by a short note.
+const IMAGE_NOTE = '<span class="note stored-img">Image not stored. Upload it again to view.</span>';
+const stripImages = html => String(html).replace(/<img\b[^>]*\bsrc="data:[^"]*"[^>]*>/g, IMAGE_NOTE);
+
 export function saveSessions() {
   try {
     localStorage.setItem(KEY, JSON.stringify(sessions));
+    return true;
   } catch (error) {
-    // Keep storage failure behavior consistent with the original app.
+    const warn = document.getElementById('storewarn');
+    if (warn) warn.hidden = false;                   // tell the user instead of losing sessions silently
+    return false;
   }
 }
 
@@ -91,7 +99,7 @@ export function closeCurrentSession() {
 
 export function addMessage(role, html, session = currentSession) {
   if (!session) return;
-  session.messages.push({ role, html });
+  session.messages.push({ role, html: stripImages(html) });
   session.updated = Date.now();
   saveSessions();
   renderList();

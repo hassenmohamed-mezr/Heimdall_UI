@@ -31,7 +31,6 @@ function showTyping() {
 
 async function requestResponse(message, clinical, image) {
   const typing = showTyping();
-  await new Promise(resolve => setTimeout(resolve, 1100));
   let response;
   try {
     response = await sendMessage({
@@ -69,18 +68,17 @@ async function requestResponse(message, clinical, image) {
     const html = parts.join('');
     bubble.innerHTML = html;
     addMessage('ai', html);
-    if (response.text && /risk|clinical|history|density|family/i.test(message)) {
-      setTimeout(onShowClinicalForm, 1300);
-    }
   } else {
     typing.remove();
   }
   for (const result of results) {
     const renderer = tools[result.tool];
-    if (!renderer) throw new Error(`No renderer registered for tool "${result.tool}".`);
+    if (!renderer) {                                   // unknown tool: say so and keep showing the other results
+      appendMessage('ai', '<p class="note" role="status">A result from "' + escapeHtml(result.tool) + '" cannot be displayed by this version of the interface.</p>');
+      continue;
+    }
     if (image && !image.isDicom) result.image = image.url;
-    const html = renderer.render(result);
-    appendMessage('ai', html);
+    appendMessage('ai', renderer.render(result));
   }
   $('chat').scrollTop = $('chat').scrollHeight;
 }

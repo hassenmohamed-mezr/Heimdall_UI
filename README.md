@@ -2,7 +2,9 @@
 
 This repository contains the front-end interface for the HIMDAL breast-cancer clinical decision-support project. It is the web UI only; it does not contain the clinical risk or mammography models, or the backend service.
 
-The interface includes patient sessions, a clinical-data form, and mammography image upload and result cards. API responses are mocked by default, so the displayed estimates and image scores are demo values.
+The interface includes patient sessions, a clinical-data form, and mammography image upload and result cards. It calls the HIMDAL backend (`/api/chat`); set `USE_MOCK = true` in `js/api.js` to work on the UI with demo values and no backend.
+
+Sessions are kept in the browser's local storage on this device only (patient name and phone included, not encrypted). Images are not stored; a saved session shows the result cards without the picture.
 
 ## Structure
 
@@ -21,19 +23,13 @@ himdal/
         └── mammography.js
 ```
 
-## Run locally
+## Run
 
-ES modules do not work from `file://`. From the `himdal` directory, run:
+Normally the HIMDAL launcher serves this UI from the backend on port 8000. To work on the UI alone, set `USE_MOCK = true` in `js/api.js` and serve the folder (ES modules do not work from `file://`):
 
 ```sh
-python -m http.server 8000
+python -m http.server 8080
 ```
-
-Then open `http://localhost:8000`.
-
-## Connect a backend
-
-In `js/api.js`, set `USE_MOCK` to `false` and configure `API_BASE_URL` for the backend host. The app will POST multipart form data to `/api/chat`.
 
 ## How to add a new tool
 

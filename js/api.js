@@ -3,8 +3,8 @@ const API_BASE_URL = '';
 
 function mockResponse({ message, clinical, image }) {
   if (clinical) {
-    const models = { logistic_regression: 0.011, gradient_boosting: 0.013, mlp: 0.012, random_forest: 0.014 };
-    const average = Object.values(models).reduce((a, b) => a + b, 0) / 4;
+    const models = { logistic_regression: 0.011, gradient_boosting: 0.013 };
+    const average = Object.values(models).reduce((a, b) => a + b, 0) / 2;
     return {
       text: '',
       results: [{
