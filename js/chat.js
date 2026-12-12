@@ -74,8 +74,9 @@ export function initialize() {
     if (other) {                         // checked here, on this computer: patient names are never sent to the language service
       const p = store.current();
       store.say(p, 'user', text);
-      store.say(p, 'status', 'This question is about ' + other.name + '. Only ' + p.name + "'s record is open here; open "
-        + other.name + "'s record to ask about her.");
+      store.say(p, 'status', /[\u0600-\u06FF]/.test(text.replace(other.name, ''))
+        ? 'هذا السؤال عن ' + other.name + '. الملف المفتوح هنا هو ملف ' + p.name + ' فقط؛ افتح ملف ' + other.name + ' للسؤال عنها.'
+        : 'This question is about ' + other.name + '. Only ' + p.name + "'s record is open here; open " + other.name + "'s record to ask about her.");
       input.value = '';
       return;
     }
