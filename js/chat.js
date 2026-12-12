@@ -48,6 +48,18 @@ export async function send({ message = '', clinical = null, image = null }) {
   if (res.text) store.say(p, res.error && !(res.results || []).length ? 'err' : 'ai', res.text);   // with results the text is a full report
 }
 
+const norm = t => String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+
+// Another patient on this computer named in the question (by full name, or by phone number).
+function otherPatientIn(text) {
+  const cur = store.current();
+  const t = norm(text), digits = text.replace(/\D/g, '');
+  return store.all().find(p => p.id !== cur.id && (
+    (p.name.trim().length > 2 && t.includes(norm(p.name.trim()))) ||
+    (digits.length >= 7 && p.id.replace(/\D/g, '').length >= 7 && digits.includes(p.id.replace(/\D/g, '')))
+  )) || null;
+}
+
 export function say(text) {
   const p = store.current();
   if (p) store.say(p, 'err', text);
@@ -58,6 +70,15 @@ export function initialize() {
   const submit = () => {
     const text = input.value.trim();
     if (!text) return;
+    const other = otherPatientIn(text);
+    if (other) {                         // checked here, on this computer: patient names are never sent to the language service
+      const p = store.current();
+      store.say(p, 'user', text);
+      store.say(p, 'status', 'This question is about ' + other.name + '. Only ' + p.name + "'s record is open here; open "
+        + other.name + "'s record to ask about her.");
+      input.value = '';
+      return;
+    }
     input.value = '';
     input.style.height = '';
     send({ message: text });
