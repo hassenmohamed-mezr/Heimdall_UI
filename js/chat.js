@@ -48,6 +48,8 @@ export async function send({ message = '', clinical = null, image = null }) {
   if (res.text) store.say(p, res.error && !(res.results || []).length ? 'err' : 'ai', res.text);   // with results the text is a full report
 }
 
+const NEW_PATIENT_RE = /\b(new|another|other|different)\s+(patient|woman|case|lady)\b|مريض[هة]\s+(جديد[هة]|تاني[هة]|ثاني[هة]|اخر[يى]|أخرى|اخرى)|حال[هة]\s+(جديد[هة]|تاني[هة])|ست\s+(تاني[هة]|جديد[هة])/i;
+
 const norm = t => String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
 // Another patient on this computer named in the question (by full name, or by phone number).
@@ -70,6 +72,15 @@ export function initialize() {
   const submit = () => {
     const text = input.value.trim();
     if (!text) return;
+    if (NEW_PATIENT_RE.test(text)) {     // details of another woman belong in her own record, not this conversation
+      const p = store.current();
+      store.say(p, 'user', text);
+      store.say(p, 'status', /[\u0600-\u06FF]/.test(text)
+        ? 'هذه المحادثة خاصة بملف ' + p.name + '. لمريضة جديدة اضغط "Add patient" ثم أدخل بياناتها هناك.'
+        : 'This conversation is about ' + p.name + '. For a new patient, use Add patient and enter her details there.');
+      input.value = '';
+      return;
+    }
     const other = otherPatientIn(text);
     if (other) {                         // checked here, on this computer: patient names are never sent to the language service
       const p = store.current();
