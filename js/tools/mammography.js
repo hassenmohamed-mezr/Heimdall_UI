@@ -34,7 +34,7 @@ const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 const mammography = {
   id: 'mammography',
 
-  // result.data = { probability 0..1, decision, threshold, threshold_name, box_normalized [x1,y1,x2,y2] | null,
+  // result.data = { probability 0..1, decision, threshold, threshold_name, box_normalized [x1,y1,x2,y2] | null (null below the threshold),
   //                 preview (data-URI JPEG from the server), disclaimer }
   render(result) {
     const data = result.data;
@@ -52,7 +52,7 @@ const mammography = {
       + '<div class="row"><span>Decision threshold (' + escapeHtml(data.threshold_name) + ')</span><span>' + Number(data.threshold).toFixed(4) + '</span></div>'
       + '<div class="row"><span>Result</span><span class="' + (above ? '' : 'ok') + '" style="' + (above ? 'color:var(--gold)' : '') + '">'
       + (above ? 'Above threshold' : 'Below threshold') + '</span></div>'
-      + '<div class="row"><span>Highlighted region</span><span>Model attention (illustrative)</span></div>'
+      + '<div class="row"><span>Highlighted region</span><span>' + (b ? 'Model attention (illustrative)' : 'None (shown only above the threshold)') + '</span></div>'
       + '<div class="row"><span>Tool status</span><span class="ok">Completed</span></div>'
       + '<p class="note">' + escapeHtml(data.disclaimer || 'Research/demo only. The score is a model output, not a diagnosis.')
       + ' It is separate from the clinical risk estimate.</p></div>';
