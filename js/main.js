@@ -39,6 +39,11 @@ clinical.initialize({ open: data => chat.send({ clinical: data }) });
 mammography.initialize({ send: chat.send, say: chat.say });
 chat.initialize();
 settings.initialize();
+import('./api.js').then(async api => {
+  const s = await api.sessionState();
+  const btn = document.getElementById('signout');
+  if (s.auth && btn) { btn.hidden = false; btn.addEventListener('click', api.signOut); }
+});
 
 window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(render, 150); });
 render();

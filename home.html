@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Himdal: early warning for breast cancer</title>
+<meta name="description" content="Himdal places each woman against one alert line, from her clinical data and her mammogram. The doctor decides.">
+<link rel="icon" href="/site/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/site.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/" aria-label="Himdal home"><img src="/site/mark.svg" width="34" height="20" alt=""> Himdal</a>
+  <a class="btn solid" href="/login">Sign in</a>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-copy">
+      <p class="kicker">Early warning for breast cancer</p>
+      <h1 id="title">See who needs a closer look, today.</h1>
+      <p class="lead">Himdal reads a woman’s clinical data and her mammogram, then places her against one alert line. The doctor decides.</p>
+      <div class="hero-actions">
+        <a class="btn solid" href="/login">Sign in to Himdal</a>
+        <a class="btn" href="#how">How it works</a>
+      </div>
+    </div>
+    <div class="watch" aria-hidden="true">
+      <div class="zone"></div>
+      <div class="horizon-line"></div>
+      <span class="wtag">Above the line: review first</span>
+      <div class="field">
+        <i class="dot hollow" style="--x:4%;--y:62%;--d:0.15s"></i>
+        <i class="dot" style="--x:11%;--y:80%;--d:0.20s"></i>
+        <i class="dot" style="--x:18%;--y:68%;--d:0.25s"></i>
+        <i class="dot hollow" style="--x:25%;--y:88%;--d:0.30s"></i>
+        <i class="dot" style="--x:32%;--y:72%;--d:0.35s"></i>
+        <i class="dot" style="--x:39%;--y:94%;--d:0.40s"></i>
+        <i class="dot hollow" style="--x:46%;--y:64%;--d:0.45s"></i>
+        <i class="dot" style="--x:53%;--y:84%;--d:0.50s"></i>
+        <i class="dot" style="--x:60%;--y:70%;--d:0.55s"></i>
+        <i class="dot hollow" style="--x:67%;--y:90%;--d:0.60s"></i>
+        <i class="dot" style="--x:74%;--y:66%;--d:0.65s"></i>
+        <i class="dot" style="--x:81%;--y:82%;--d:0.70s"></i>
+        <i class="dot hollow" style="--x:88%;--y:72%;--d:0.75s"></i>
+        <i class="dot" style="--x:95%;--y:88%;--d:0.80s"></i>
+        <i class="dot" style="--x:14%;--y:96%;--d:0.85s"></i>
+        <i class="dot hollow" style="--x:57%;--y:96%;--d:0.90s"></i>
+        <i class="dot" style="--x:36%;--y:58%;--d:0.95s"></i>
+        <i class="dot" style="--x:78%;--y:96%;--d:1.00s"></i>
+        <i class="dot hollow" style="--x:92%;--y:58%;--d:1.05s"></i>
+        <i class="dot rise" style="--x:63%;--y:26%;--d:1.20s"></i>
+        <i class="dot rise" style="--x:79%;--y:12%;--d:1.55s"></i>
+        <i class="dot rise" style="--x:90%;--y:30%;--d:1.90s"></i>
+      </div>
+    </div>
+    <div class="legend" aria-label="What the dots mean">
+      <span><i class="a"></i>Above the line: review first</span>
+      <span><i></i>Near the line</span>
+      <span><i class="h"></i>Below the line</span>
+    </div>
+  </section>
+
+  <section class="block paper" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">Three readings, one line.</h2>
+    <p class="intro">Each part works on its own and reports to the same screen, so a clinic can start with what it has.</p>
+    <div class="readings">
+      <article class="reading">
+        <img src="/site/mark.svg" width="34" height="20" alt="">
+        <h3>Clinical risk</h3>
+        <p>A one-year risk from routine questions, set against women of her age.</p>
+        <div class="metric"><b>0.645</b><span>AUC on 597,859 unseen screening exams</span></div>
+      </article>
+      <article class="reading">
+        <img src="/site/mark.svg" width="34" height="20" alt="">
+        <h3>Mammogram</h3>
+        <p>Finds the breast, scores the image, and marks the area only when it crosses the alert line.</p>
+        <div class="metric"><b>0.774</b><span>AUC on 3,523 unseen images</span></div>
+      </article>
+      <article class="reading">
+        <img src="/site/mark.svg" width="34" height="20" alt="">
+        <h3>Assistant</h3>
+        <p>Explains the results in Arabic or English, about the open patient only, and never gives a diagnosis.</p>
+        <div class="metric"><b>16/16</b><span>attempts to break it held</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="line-title">
+    <h2 id="line-title">Where the line sits.</h2>
+    <div class="levels">
+      <div class="level above"><p class="name"><i></i>Above the line</p><p>The mammogram score crossed the alert threshold. Review her first.</p></div>
+      <div class="level near"><p class="name"><i></i>Near the line</p><p>Her clinical risk is above the reference for her age. Keep her in view.</p></div>
+      <div class="level below"><p class="name"><i></i>Below the line</p><p>Nothing crossed a threshold. Routine follow-up.</p></div>
+    </div>
+  </section>
+
+  <section class="block paper" aria-labelledby="vision-title">
+    <h2 id="vision-title">Built to grow from a demo into a clinic tool.</h2>
+    <div class="roadmap">
+      <div class="road"><h3>Today</h3>
+        <ul><li>Clinical risk and mammogram reading in one screen</li><li>Arabic and English answers, guarded in code</li><li>Runs on one laptop GPU or a small server</li></ul>
+      </div>
+      <div class="road next"><h3>Next</h3>
+        <ul><li>An open API that clinic systems can call</li><li>Validation on Egyptian screening data</li><li>Comparison with a woman’s earlier mammograms</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block closing" aria-labelledby="go-title">
+    <h2 id="go-title">The watch is ready.</h2>
+    <a class="btn solid" href="/login">Sign in to Himdal</a>
+  </section>
+</main>
+
+<footer>
+  <span>Research prototype. Not a medical device. Use de-identified data only.</span>
+  <span>Digital Egypt Pioneers graduation project, 2026</span>
+</footer>
+</body>
+</html>

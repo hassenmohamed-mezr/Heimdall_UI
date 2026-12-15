@@ -2,6 +2,11 @@
 const USE_MOCK = false;
 const API_BASE_URL = '';
 
+// When the site has a login and the session ended (12 hours, or a restart), go back to the sign-in page.
+function signInAgainIf401(response) {
+  if (response.status === 401) location.assign('/login?next=' + encodeURIComponent(location.pathname));
+}
+
 function mockResponse({ message, clinical, image }) {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   if (clinical) {
@@ -26,6 +31,7 @@ export async function sendMessage({ sessionId, message, clinical, image }) {
   if (clinical) body.append('clinical', JSON.stringify(clinical));
   if (image) body.append('image', image, image.name);       // the original file (DICOM / PNG / JPG)
   const response = await fetch(`${API_BASE_URL}/api/chat`, { method: 'POST', body });
+  signInAgainIf401(response);
   if (!response.ok) throw new Error(`The Himdal service returned ${response.status}.`);
   return response.json();
 }
@@ -47,6 +53,7 @@ async function keysCall(method, path, body) {
   const response = await fetch(`${API_BASE_URL}/api/settings/keys${path}`, {
     method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined
   });
+  signInAgainIf401(response);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.detail || `The Himdal service returned ${response.status}.`);
   return data;
@@ -55,3 +62,13 @@ async function keysCall(method, path, body) {
 export const listKeys = () => keysCall('GET', '');
 export const addKey = key => keysCall('POST', '', { key });
 export const removeKey = id => keysCall('DELETE', '/' + encodeURIComponent(id));
+
+// ------------------------------------------------------------------ sign out (shown only when the site has a login)
+export async function sessionState() {
+  if (USE_MOCK) return { auth: false, signedIn: true };
+  try { return await (await fetch(`${API_BASE_URL}/api/session`)).json(); } catch { return { auth: false, signedIn: true }; }
+}
+export async function signOut() {
+  await fetch(`${API_BASE_URL}/api/logout`, { method: 'POST' }).catch(() => {});
+  location.assign('/');
+}
