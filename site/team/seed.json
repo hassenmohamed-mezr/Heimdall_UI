@@ -1,0 +1,9 @@
+{
+ "slots": 7,
+ "members": [
+  {"name": "Eng. Mahmoud Talaat", "role": "Supervisor", "photo": "mahmoud.jpg"},
+  {"name": "Eng. Hassen Mohamed", "role": "Team Leader and Orchestration", "photo": "hassen.jpg"},
+  {"name": "Eng. Abdelrahman Kadry", "role": "", "photo": "abdelrahman.jpg"},
+  {"name": "Eng. Irene Hedra", "role": "", "photo": "irene.jpg"}
+ ]
+}

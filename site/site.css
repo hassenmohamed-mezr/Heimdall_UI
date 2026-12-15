@@ -175,3 +175,48 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
 .people{grid-auto-rows:1fr}
 @media (max-width:1100px){.people{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.people{grid-template-columns:1fr}}
+
+/* ---------- team editor (behind the sign-in) */
+.member .nophoto{aspect-ratio:4/5;background:var(--fog)}
+.admin-main{max-width:1100px;margin:0 auto;padding:130px clamp(20px,5vw,64px) 100px}
+.admin-title{font-size:clamp(32px,4vw,48px);line-height:1.1;letter-spacing:-.02em;margin-top:6px}
+.admin-main .intro{margin-top:14px;color:var(--ink-2);max-width:60ch}
+.notice{min-height:26px;margin:22px 0 6px;font-size:15px;font-weight:500;color:var(--horn-ink)}
+.notice.bad{color:#9B2C1F}
+.roster{list-style:none;padding:0;display:grid;gap:16px}
+.roster .empty{color:var(--muted);padding:24px 0}
+.admin-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.admin-card h2{font-size:20px;font-weight:500;margin-bottom:16px}
+section.admin-card{margin-top:28px}
+.member-form{display:grid;grid-template-columns:120px 1fr auto;gap:22px;align-items:center}
+.photo-pick{position:relative;width:120px;aspect-ratio:4/5;border-radius:12px;border:1.5px dashed var(--steel);background:var(--fog);
+  overflow:hidden;cursor:pointer;display:grid;place-items:center;padding:0;font:500 13px Alexandria,sans-serif;color:var(--ink-2)}
+.photo-pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-pick img:not([hidden])+span{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(23,36,44,.78);color:#fff;border-radius:8px;padding:4px 0}
+.fields{display:grid;gap:12px}
+.fields label{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.fields .opt{font-weight:400;color:var(--muted)}
+.fields input,.slots input{min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font:400 16px Alexandria,sans-serif;color:var(--ink)}
+.fields input:focus,.slots input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--horn) 25%,transparent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn.icon{width:48px;padding:0}
+.btn.danger{border-color:#9B2C1F;color:#9B2C1F}
+.btn.danger:hover{background:#9B2C1F;color:#fff}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn[disabled]:hover{background:transparent;color:var(--ink)}
+.slots .inline{display:flex;gap:10px;margin-top:12px}
+.slots input{width:110px}
+.cropper{margin:auto;border:0;border-radius:22px;padding:0;background:var(--paper);box-shadow:0 30px 80px -20px rgba(23,36,44,.5);max-width:calc(100vw - 24px)}
+.cropper::backdrop{background:rgba(23,36,44,.45)}
+.crop-inner{padding:26px;display:grid;gap:14px}
+.crop-inner h2{font-size:22px;font-weight:500}
+.crop-stage{position:relative;width:min(400px,80vw);aspect-ratio:4/5;margin:0 auto;border-radius:14px;overflow:hidden;touch-action:none}
+.crop-stage canvas{width:100%;height:100%;display:block;cursor:grab}
+.crop-guide{position:absolute;left:30%;right:30%;top:12%;height:38%;border:2px dashed rgba(255,255,255,.85);border-radius:50%;pointer-events:none}
+.zoom{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.zoom input{accent-color:var(--horn)}
+@media (max-width:760px){
+  .member-form{grid-template-columns:1fr}
+  .photo-pick{width:140px}
+  .actions{justify-content:flex-start}
+}

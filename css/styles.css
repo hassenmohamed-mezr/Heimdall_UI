@@ -141,3 +141,4 @@ dialog .note{font-size:13px;color:var(--muted);margin:0 0 12px}
   .tag.am,.tag.pm{display:none}
   .dot{width:28px;height:28px;margin:-14px 0 0 -14px}
 }
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}

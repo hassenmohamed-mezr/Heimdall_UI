@@ -15,6 +15,7 @@
   <a class="brand" href="/" aria-label="Himdal home"><img src="/site/mark.svg" width="34" height="20" alt=""> Himdal <span class="pill">Demo</span></a>
   <nav class="nav" aria-label="Pages">
     <a href="/">Home</a>
+    <a href="/app/team.html" id="edit-team" hidden>Edit team</a>
     <a class="btn solid" href="/login">Sign in</a>
   </nav>
 </header>
@@ -24,7 +25,7 @@
     <h2 id="t" style="font-weight:600;font-size:clamp(36px,5vw,64px);line-height:1.05;letter-spacing:-.025em;max-width:16ch">The people behind the watch.</h2>
     <p class="intro" style="margin-top:18px;max-width:52ch;color:var(--ink-2)">The team and the supervisor building Himdal. More members will be added soon.</p>
   </section>
-  <section class="people" aria-label="Contributors">
+  <section class="people" id="people" aria-label="Contributors">
     <article class="member">
       <img src="/site/team/mahmoud.jpg" alt="Portrait of Eng. Mahmoud Talaat" width="640" height="800" loading="lazy">
       <h3>Eng. Mahmoud Talaat</h3>
@@ -54,5 +55,23 @@
   <span>Research prototype for demonstration only. Not a medical device. The physician decides.</span>
   <span>Digital Egypt Pioneers graduation project, 2026</span>
 </footer>
+<script>
+(() => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  fetch('/api/team').then(r => r.ok ? r.json() : Promise.reject()).then(t => {
+    const cards = t.members.map(m => `
+    <article class="member">
+      ${m.photo ? `<img src="${esc(m.photo)}" alt="Portrait of ${esc(m.name)}" width="640" height="800" loading="lazy">`
+                : `<div class="nophoto" aria-hidden="true"></div>`}
+      <h3>${esc(m.name)}</h3>
+      ${m.role ? `<p class="role">${esc(m.role)}</p>` : ''}
+    </article>`);
+    for (let i = t.members.length; i < t.slots; i++)
+      cards.push('<div class="person soon"><div><div class="ph"></div><b>Coming soon</b></div></div>');
+    document.getElementById('people').innerHTML = cards.join('');
+  }).catch(() => {});                                        // keep the cards written in this page
+  fetch('/api/session').then(r => r.json()).then(s => { if (s.auth && s.signedIn) { document.getElementById('edit-team').hidden = false; const b = document.querySelector('.nav .btn.solid'); if (b) { b.textContent = 'Open Himdal'; b.href = '/app/'; } } }).catch(() => {});
+})();
+</script>
 </body>
 </html>

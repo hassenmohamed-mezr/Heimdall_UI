@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team · Himdal</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/site/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/site.css">
+</head>
+<body class="admin">
+<header class="bar">
+  <a class="brand" href="/app/" aria-label="Back to Himdal"><img src="/site/mark.svg" width="34" height="20" alt=""> Himdal</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="/site/contributors.html" target="_blank" rel="noopener">View the Contributors page</a>
+    <a class="btn" href="/app/">Back to Himdal</a>
+  </nav>
+</header>
+
+<main class="admin-main">
+  <p class="kicker">Team</p>
+  <h1 class="admin-title">Who appears on the Contributors page</h1>
+  <p class="intro">Changes show on the public page as soon as you save. Photos are cropped to the same 4:5 frame.</p>
+
+  <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+  <ol class="roster" id="roster" aria-label="Team members"></ol>
+
+  <section class="admin-card" aria-labelledby="add-title">
+    <h2 id="add-title">Add a member</h2>
+    <form id="add-form" class="member-form">
+      <button type="button" class="photo-pick" data-pick="new" aria-label="Choose a photo"><img alt="" hidden><span>Choose photo</span></button>
+      <div class="fields">
+        <label>Name<input name="name" maxlength="60" required placeholder="Eng. First Last"></label>
+        <label><span>Position <span class="opt">(optional)</span></span><input name="role" maxlength="60" placeholder="Leave empty for none"></label>
+      </div>
+      <div class="actions"><button class="btn solid" type="submit">Add member</button></div>
+    </form>
+  </section>
+
+  <section class="admin-card slots" aria-labelledby="slots-title">
+    <h2 id="slots-title">Places on the page</h2>
+    <p class="cap">Places without a member show “Coming soon”.</p>
+    <form id="slots-form" class="inline">
+      <label class="sr" for="slots">Places</label>
+      <input id="slots" name="slots" type="number" min="0" max="30" inputmode="numeric">
+      <button class="btn" type="submit">Save</button>
+    </form>
+  </section>
+</main>
+
+<dialog class="cropper" id="cropper" aria-labelledby="crop-title">
+  <form method="dialog" class="crop-inner">
+    <h2 id="crop-title">Frame the photo</h2>
+    <p class="cap">Drag to move. Use the slider to zoom. Head and shoulders work best.</p>
+    <div class="crop-stage"><canvas id="crop-canvas" width="400" height="500" aria-label="Photo preview"></canvas><div class="crop-guide" aria-hidden="true"></div></div>
+    <label class="zoom">Zoom<input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+    <div class="actions">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn solid" id="crop-ok" value="ok">Use this photo</button>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+<script src="/site/team-admin.js"></script>
+</body>
+</html>
