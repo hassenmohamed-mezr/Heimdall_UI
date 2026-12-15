@@ -163,3 +163,15 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
 .nile-wrap{justify-self:center;width:100%;max-width:500px}
 .nile-map{width:100%;height:auto;display:block}
 @media (max-width:860px){.nile-wrap{max-width:none}}
+
+.people{grid-template-columns:repeat(4,1fr)}
+.member{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.member img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--fog)}
+.member h3{font-weight:500;font-size:19px;margin:18px 20px 0}
+.member .role{margin:4px 20px 0;font-size:14px;color:var(--horn-ink);font-weight:500}
+.member h3:last-child{margin-bottom:22px}
+.member .role:last-child{margin-bottom:22px}
+.person.soon{min-height:0}
+.people{grid-auto-rows:1fr}
+@media (max-width:1100px){.people{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.people{grid-template-columns:1fr}}
