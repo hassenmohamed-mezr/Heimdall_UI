@@ -115,3 +115,47 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ---------- additions: demo label, nav, Egypt, next tools, contributors */
+.pill{font-size:12px;font-weight:500;letter-spacing:.02em;padding:4px 10px;border-radius:999px;background:var(--horn-tint);color:var(--horn-ink)}
+.nav{display:flex;align-items:center;gap:26px}
+.nav a:not(.btn){font-size:15px;font-weight:400;text-decoration:none;color:var(--ink-2)}
+.nav a:not(.btn):hover{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+.demo-note{margin-top:22px;max-width:52ch;font-size:14px;color:var(--muted);padding-left:14px;border-left:2px solid var(--horn)}
+.demo-note b{font-weight:600;color:var(--horn-ink)}
+
+.egypt{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,96px);align-items:center}
+.status{margin-top:26px;display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--horn-ink);
+  background:var(--horn-tint);padding:8px 14px;border-radius:999px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--horn)}
+.nile{position:relative;height:440px;max-width:380px}
+.river{position:absolute;left:28px;top:2%;bottom:4%;width:3px;border-radius:3px;background:linear-gradient(180deg,var(--ink) 0%,var(--ink) 45%,var(--line) 55%,var(--line) 85%,var(--ink) 92%)}
+.gov{position:absolute;left:0;top:var(--t);display:grid;grid-template-columns:60px auto;align-items:center;column-gap:4px;transform:translateY(-50%)}
+.gov i{grid-row:span 2;justify-self:start;margin-left:20px;width:19px;height:19px;border-radius:50%;background:var(--horn);box-shadow:0 0 0 7px var(--horn-tint)}
+.gov b{font-weight:500;font-size:20px;line-height:1.2}
+.gov span{font-size:13px;color:var(--muted)}
+.gov.more i{background:var(--paper);border:2px dashed var(--steel);box-shadow:none}
+.gov.more b{color:var(--muted);font-weight:400;font-size:17px}
+
+.tools{margin-top:56px;display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--line)}
+.tool{padding:34px 34px 34px 0;border-bottom:1px solid var(--line)}
+.tool:nth-child(even){padding-left:34px;border-left:1px solid var(--line)}
+.tool h3{font-weight:500;font-size:22px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.tool h3::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--horn)}
+.tool p{color:var(--ink-2);max-width:44ch}
+.tools-foot{margin-top:28px;color:var(--muted);font-size:15px}
+
+.page-head{padding:150px clamp(20px,5vw,64px) 40px}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:0 clamp(20px,5vw,64px) 120px}
+.person{border:1.5px dashed var(--line);border-radius:20px;min-height:240px;display:grid;place-items:center;text-align:center;padding:28px;color:var(--muted);background:var(--paper)}
+.person .ph{width:72px;height:72px;border-radius:50%;background:var(--fog);margin:0 auto 16px}
+.person b{display:block;font-weight:500;color:var(--ink-2)}
+
+@media (max-width:860px){
+  .egypt{grid-template-columns:1fr}
+  .nile{height:380px}
+  .tools{grid-template-columns:1fr}
+  .tool,.tool:nth-child(even){padding:28px 0;border-left:0}
+  .people{grid-template-columns:1fr}
+  .nav a:not(.btn){display:none}
+}

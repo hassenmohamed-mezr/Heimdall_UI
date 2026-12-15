@@ -13,8 +13,12 @@
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="/" aria-label="Himdal home"><img src="/site/mark.svg" width="34" height="20" alt=""> Himdal</a>
-  <a class="btn solid" href="/login">Sign in</a>
+  <a class="brand" href="/" aria-label="Himdal home"><img src="/site/mark.svg" width="34" height="20" alt=""> Himdal <span class="pill">Demo</span></a>
+  <nav class="nav" aria-label="Pages">
+    <a href="#egypt">Vision</a>
+    <a href="/site/contributors.html">Contributors</a>
+    <a class="btn solid" href="/login">Sign in</a>
+  </nav>
 </header>
 
 <main>
@@ -27,6 +31,7 @@
         <a class="btn solid" href="/login">Sign in to Himdal</a>
         <a class="btn" href="#how">How it works</a>
       </div>
+      <p class="demo-note"><b>Demo.</b> A research prototype built to prove the idea works. Not a medical device, and not used on real patients.</p>
     </div>
     <div class="watch" aria-hidden="true">
       <div class="zone"></div>
@@ -98,27 +103,55 @@
     </div>
   </section>
 
-  <section class="block paper" aria-labelledby="vision-title">
-    <h2 id="vision-title">Built to grow from a demo into a clinic tool.</h2>
-    <div class="roadmap">
-      <div class="road"><h3>Today</h3>
-        <ul><li>Clinical risk and mammogram reading in one screen</li><li>Arabic and English answers, guarded in code</li><li>Runs on one laptop GPU or a small server</li></ul>
-      </div>
-      <div class="road next"><h3>Next</h3>
-        <ul><li>An open API that clinic systems can call</li><li>Validation on Egyptian screening data</li><li>Comparison with a woman’s earlier mammograms</li></ul>
-      </div>
+  <section class="block paper egypt" id="egypt" aria-labelledby="egypt-title">
+    <div class="egypt-copy">
+      <h2 id="egypt-title">Trained on Egyptian women, governorate by governorate.</h2>
+      <p class="intro">Today’s models learned from screening data collected outside Egypt. We are planning how to collect Egyptian data, starting with four governorates. More will follow as support grows from donors, partners and the Ministry of Health and Population.</p>
+      <p class="status"><i></i>Planning stage: no Egyptian data collected yet</p>
+    </div>
+    <div class="nile" role="img" aria-label="Planned first governorates from north to south: Alexandria, Cairo, Giza and Aswan">
+      <div class="river"></div>
+      <div class="gov" style="--t:4%"><i></i><b>Alexandria</b><span>Planned</span></div>
+      <div class="gov" style="--t:25%"><i></i><b>Cairo</b><span>Planned</span></div>
+      <div class="gov" style="--t:42%"><i></i><b>Giza</b><span>Planned</span></div>
+      <div class="gov" style="--t:92%"><i></i><b>Aswan</b><span>Planned</span></div>
+      <div class="gov more" style="--t:66%"><i></i><b>More governorates</b><span>With support</span></div>
     </div>
   </section>
 
-  <section class="block closing" aria-labelledby="go-title">
+  <section class="block" aria-labelledby="next-title">
+    <h2 id="next-title">What comes next.</h2>
+    <p class="intro">Four tools we plan to add, each reporting to the same line.</p>
+    <div class="tools">
+      <article class="tool">
+        <h3>Pathology report reader</h3>
+        <p>Reads ER, PR, HER2 and Ki-67 from the pathology report and names the molecular subtype: luminal A, luminal B, HER2-positive or triple-negative.</p>
+      </article>
+      <article class="tool">
+        <h3>Biopsy image classifier</h3>
+        <p>Tells cancer types apart on biopsy images, such as DCIS, invasive ductal and invasive lobular carcinoma, and tells benign lumps like fibroadenoma from cancer.</p>
+      </article>
+      <article class="tool">
+        <h3>Breast ultrasound</h3>
+        <p>A second view next to the mammogram, useful for younger women and dense breasts.</p>
+      </article>
+      <article class="tool">
+        <h3>Wider risk profile</h3>
+        <p>Adds risk factors such as type 2 diabetes, family history and BRCA1/2 results when they are known.</p>
+      </article>
+    </div>
+    <p class="tools-foot">All of it through an open API that clinic systems can call.</p>
+  </section>
+
+  <section class="block paper closing" aria-labelledby="go-title">
     <h2 id="go-title">The watch is ready.</h2>
     <a class="btn solid" href="/login">Sign in to Himdal</a>
   </section>
 </main>
 
 <footer>
-  <span>Research prototype. Not a medical device. Use de-identified data only.</span>
-  <span>Digital Egypt Pioneers graduation project, 2026</span>
+  <span>Research prototype for demonstration only. Not a medical device. The physician decides.</span>
+  <span><a href="/site/contributors.html">Contributors</a> &nbsp; Digital Egypt Pioneers graduation project, 2026</span>
 </footer>
 </body>
 </html>
