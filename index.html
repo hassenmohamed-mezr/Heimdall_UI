@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -148,6 +148,9 @@
     <div class="btns"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn solid" value="go">Estimate risk</button></div>
   </form>
 </dialog>
-<script type="module" src="js/main.js"></script>
+<!-- New addresses for the scripts, so a browser that still holds older copies loads these. The service now has every
+     file rechecked on each visit, so this does not need a new number at the next update. -->
+<script type="importmap">{"imports":{"./js/api.js":"./js/api.js?v=3","./js/chat.js":"./js/chat.js?v=3","./js/demo.js":"./js/demo.js?v=3","./js/level.js":"./js/level.js?v=3","./js/main.js":"./js/main.js?v=3","./js/settings.js":"./js/settings.js?v=3","./js/store.js":"./js/store.js?v=3","./js/tools/clinical.js":"./js/tools/clinical.js?v=3","./js/tools/index.js":"./js/tools/index.js?v=3","./js/tools/mammography.js":"./js/tools/mammography.js?v=3","./js/view.js":"./js/view.js?v=3"}}</script>
+<script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>
