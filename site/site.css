@@ -39,6 +39,10 @@ a{color:inherit}
 @keyframes settle{from{opacity:0;transform:translateY(-40px)}}
 @keyframes rise{from{opacity:0;transform:translateY(120px)}}
 @keyframes pulse{50%{box-shadow:0 0 0 18px color-mix(in srgb,var(--horn) 8%,transparent)}}
+/* home page only (site/horizon.js): each dot fades in, stays a while, fades out and returns somewhere else */
+.field.live .dot{animation:none;opacity:0;transform:scale(.3);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.field.live .dot.on{opacity:1;transform:none}
+.field.live .dot.rise.on{animation:pulse 3.2s ease-in-out infinite}
 .hero-copy{position:relative;z-index:1;max-width:900px}
 .kicker{font-size:15px;color:var(--horn-ink);font-weight:500;margin-bottom:22px}
 h1{font-weight:600;font-size:clamp(42px,6.4vw,92px);line-height:.98;letter-spacing:-.035em}
@@ -162,6 +166,12 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
 
 .nile-wrap{justify-self:center;width:100%;max-width:500px}
 .nile-map{width:100%;height:auto;display:block}
+/* the four governorates planned first glow softly and never disappear: planned, not live yet */
+.plan-glow circle{opacity:.2;transform-box:fill-box;transform-origin:center;animation:plan-glow 1.9s ease-in-out infinite alternate}
+.plan-dot{animation:plan-dot 1.9s ease-in-out infinite alternate}
+.plan-glow circle:nth-child(2){animation-delay:-.6s} .plan-glow circle:nth-child(3){animation-delay:-1.5s} .plan-glow circle:nth-child(4){animation-delay:-1s}
+@keyframes plan-glow{from{opacity:.12;transform:scale(1.05)}to{opacity:.42;transform:scale(1.9)}}
+@keyframes plan-dot{to{fill:#F2AE35}}
 @media (max-width:860px){.nile-wrap{max-width:none}}
 
 .people{grid-template-columns:repeat(4,1fr)}
@@ -220,3 +230,79 @@ section.admin-card{margin-top:28px}
   .photo-pick{width:140px}
   .actions{justify-content:flex-start}
 }
+
+/* ---------- planned tools: veiled until the visitor looks at one */
+.tools.alive .tool{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(16px,2.4vw,40px);align-items:center;min-height:272px;outline-offset:-3px;cursor:default;transition:background .45s}
+.tools.alive .tool:nth-child(odd){padding-right:34px}
+.tools.alive .tool:nth-child(even){padding-right:0}
+.tools.alive .tool h3::before{display:none}
+.tool .lid{width:30px;height:20px;flex:none;overflow:visible}
+.tool .lid path{fill:none;stroke:var(--steel);stroke-width:1.8;stroke-linecap:round;transition:stroke .4s}
+.tool .lid .up{transition:d .45s cubic-bezier(.2,.7,.2,1),stroke .4s;d:path("M2 9C7 15 11 16.500 15 16.500S23 15 28 9")}
+.tool .lid .low{d:path("M2 9C7 15 11 16.500 15 16.500S23 15 28 9")}
+.tool .lid .lash{transition:opacity .25s,stroke .4s}
+.tool .lid circle{fill:var(--horn);transform:scale(0);transform-origin:15px 10px;transition:transform .4s .1s}
+.tool.on .lid .up{d:path("M2 10C7 4 11 2 15 2S23 4 28 10")} .tool.on .lid .low{d:path("M2 10C7 16 11 18 15 18S23 16 28 10")}
+.tool.on .lid path{stroke:var(--ink)} .tool.on .lid .lash{opacity:0} .tool.on .lid circle{transform:none}
+.tools.alive .tool h3,.tools.alive .tool p,.tool .art{transition:opacity .45s,filter .45s}
+.tools.alive .tool h3{opacity:.62}
+.tools.alive .tool p{opacity:.30;filter:blur(4px)}
+.tool .art{width:100%;height:auto;display:block;opacity:.5;filter:blur(6px) saturate(.3)}
+.tools.alive .tool.on h3,.tools.alive .tool.on p,.tool.on .art{opacity:1;filter:none}
+.tools.alive.looking .tool:not(.on) h3{opacity:.4}
+.tools.alive.looking .tool:not(.on) .art{opacity:.28}
+.tool .plan{position:absolute;right:34px;top:18px;font-size:12px;font-weight:500;color:var(--horn-ink);opacity:0;transition:opacity .4s}
+.tool:nth-child(even) .plan{right:0}
+.tool.on .plan{opacity:1}
+.art text{font-family:Alexandria,system-ui,sans-serif;fill:var(--ink)}
+.art .q{fill:var(--muted)}
+.art .wire{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 5}
+.art .box{fill:var(--ink)} .art .paper{fill:#fff;stroke:var(--line);stroke-width:1.4}
+.art .chip rect{fill:#fff;stroke:var(--line);stroke-width:1.4} .art .chip text{fill:var(--muted)}
+.art .chip.hit rect{fill:var(--horn-tint);stroke:var(--horn);stroke-width:2} .art .chip.hit text{fill:var(--horn-ink);font-weight:600}
+.art .chip.hit.calm rect{fill:#E3ECEF;stroke:var(--steel)} .art .chip.hit.calm text{fill:var(--ink)}
+.art .pup{fill:var(--horn)}
+
+/* one cycle = 6s. .run starts it; tools.js swaps the example and starts it again */
+.run .enter{animation:t-enter 6s both cubic-bezier(.4,0,.2,1)}
+@keyframes t-enter{0%{opacity:0;transform:translateX(-26px)}7%,38%{opacity:1;transform:none}50%{opacity:.9;transform:translate(150px,var(--dy,10px)) scale(.22)}53%,66%{opacity:0;transform:translate(166px,var(--dy,10px)) scale(.12)}66.1%{opacity:0;transform:none}76%,100%{opacity:1;transform:none}}
+.enter{transform-box:fill-box;transform-origin:center}
+.run .ghost{animation:t-ghost 6s both} .ghost{opacity:0}
+@keyframes t-ghost{0%,42%{opacity:0}54%,100%{opacity:.8}}
+.run .scan{animation:t-scan 6s both linear} .scan{opacity:0}
+@keyframes t-scan{0%,8%{opacity:0;transform:none}10%{opacity:1}34%{opacity:1;transform:translateY(var(--sy,120px))}37%,100%{opacity:0;transform:translateY(var(--sy,120px))}}
+.run .mark4{animation:t-mark 6s both;animation-delay:calc(var(--i)*.32s)} .mark4{opacity:1}
+@keyframes t-mark{0%,10%{opacity:0}14%,100%{opacity:1}}
+.run .pup{animation:t-pup 6s both;transform-box:fill-box;transform-origin:center}
+@keyframes t-pup{0%,50%{transform:none}55%{transform:scale(1.7)}60%{transform:scale(1)}65%{transform:scale(1.5)}70%,100%{transform:none}}
+.run .chip{animation:t-chip 6s both;animation-delay:calc(var(--i)*.1s)}
+@keyframes t-chip{0%,54%{opacity:.25}62%,100%{opacity:1}}
+.run .chip.hit rect,.run .chip.hit text{animation:t-hit 6s both}
+@keyframes t-hit{0%,68%{fill:#fff;stroke:var(--line)}}
+.run .chip.hit text{animation-name:t-hit-t}
+@keyframes t-hit-t{0%,68%{fill:var(--muted);font-weight:400}}
+.run .out-wire{animation:t-flow 1s linear infinite}
+@keyframes t-flow{to{stroke-dashoffset:-16}}
+
+/* ultrasound */
+.run .probe{animation:t-probe 6s both ease-in-out}
+@keyframes t-probe{0%{transform:rotate(-26deg)}45%{transform:rotate(22deg)}62%,100%{transform:rotate(4deg)}}
+.run .wave{animation:t-wave 1.2s linear infinite;animation-delay:calc(var(--i)*-.4s)}
+@keyframes t-wave{0%{opacity:0;transform:scale(.25)}30%{opacity:.9}100%{opacity:0;transform:scale(1)}}
+.run .lump{animation:t-lump 6s both} @keyframes t-lump{0%,30%{opacity:0}52%,100%{opacity:1}}
+.run .sweep{animation:t-sweep 6s both linear} .sweep{opacity:0}
+@keyframes t-sweep{0%{opacity:0;transform:rotate(-34deg)}5%{opacity:.9}50%{opacity:.9;transform:rotate(34deg)}56%,100%{opacity:0;transform:rotate(34deg)}}
+.run .ring{animation:t-ring 6s both} @keyframes t-ring{0%,58%{opacity:0;transform:scale(1.8)}68%,100%{opacity:1;transform:none}}
+.ring{transform-box:fill-box;transform-origin:center}
+
+/* wider risk */
+.run .fact{animation:t-fact 6s both cubic-bezier(.2,.7,.2,1);animation-delay:calc(var(--i)*.9s)}
+@keyframes t-fact{0%{opacity:0;transform:translateX(-18px)}9%,100%{opacity:1;transform:none}}
+.run .drop{animation:t-drop 6s both ease-in;animation-delay:calc(var(--i)*.9s)} .drop{opacity:0}
+@keyframes t-drop{0%,11%{opacity:0;transform:none}13%{opacity:1}24%{opacity:1;transform:translate(var(--tx),var(--ty))}26%,100%{opacity:0;transform:translate(var(--tx),var(--ty))}}
+.run .her{animation:t-her 6s both cubic-bezier(.3,0,.2,1)}
+@keyframes t-her{0%,20%{transform:translateY(92px)}28%,35%{transform:translateY(66px)}43%,50%{transform:translateY(44px)}58%,100%{transform:none}}
+
+@media (max-width:1080px){.tool .plan{top:auto;bottom:9px}.tools.alive .tool{grid-template-columns:1fr;align-content:start}}
+@media (max-width:860px){.tools.alive .tool:nth-child(n){padding:28px 0}.tool .plan,.tool:nth-child(even) .plan{right:0}}
+@media (prefers-reduced-motion:reduce){.tools.alive .tool h3,.tools.alive .tool p,.tool .art{opacity:1!important;filter:none!important}}
