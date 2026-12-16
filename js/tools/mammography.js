@@ -20,7 +20,7 @@ export default {
 
   // data = { probability, decision, threshold, threshold_name, box_normalized | null, preview (data URI) }
   apply(patient, data, image) {
-    update(patient, { mammo: {
+    update(patient, { film: null, mammo: {
       probability: Number(data.probability), threshold: Number(data.threshold),
       threshold_name: data.threshold_name || 'balanced', decision: !!data.decision, at: Date.now()
     } });

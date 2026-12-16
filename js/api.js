@@ -32,9 +32,20 @@ export async function sendMessage({ sessionId, message, clinical, image }) {
   if (image) body.append('image', image, image.name);       // the original file (DICOM / PNG / JPG)
   const response = await fetch(`${API_BASE_URL}/api/chat`, { method: 'POST', body });
   signInAgainIf401(response);
-  if (!response.ok) throw new Error(`The Himdal service returned ${response.status}.`);
+  if (!response.ok) throw new Error(`The Heimdall service returned ${response.status}.`);
   return response.json();
 }
+
+// ------------------------------------------------------------------ patients kept by the service, and the demo day
+async function call(method, path) {
+  const response = await fetch(`${API_BASE_URL}${path}`, { method });
+  signInAgainIf401(response);
+  if (!response.ok) throw new Error(`The Heimdall service returned ${response.status}.`);
+  return response.json();
+}
+export const forgetPatient = async id => (USE_MOCK ? { ok: true } : call('DELETE', '/api/patients/' + encodeURIComponent(id)));
+export const loadDemo = async () => (USE_MOCK ? { patients: [] } : call('POST', '/api/demo'));
+export const removeDemo = async () => (USE_MOCK ? { ok: true } : call('DELETE', '/api/demo'));
 
 // ------------------------------------------------------------------ Groq keys (settings)
 const mockKeys = { keys: [], max: 10, count: 0, current: null };
@@ -55,7 +66,7 @@ async function keysCall(method, path, body) {
   });
   signInAgainIf401(response);
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.detail || `The Himdal service returned ${response.status}.`);
+  if (!response.ok) throw new Error(data.detail || `The Heimdall service returned ${response.status}.`);
   return data;
 }
 

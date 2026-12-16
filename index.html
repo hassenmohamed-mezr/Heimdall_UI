@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Himdal</title>
+<title>Heimdall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 <header class="top">
   <div class="brand">
     <svg width="34" height="20" viewBox="0 0 34 20" fill="none" aria-hidden="true"><path d="M1 10C6 3.5 11 1 17 1s11 2.5 16 9c-5 6.5-10 9-16 9S6 16.5 1 10Z" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="10" r="3.6" fill="#D9930F"/></svg>
-    <span>Himdal</span>
+    <span>Heimdall</span>
   </div>
   <p class="summary" id="summary" aria-live="polite"></p>
   <div class="top-actions">
@@ -36,7 +36,10 @@
   <span class="tag below" aria-hidden="true">Below the line</span>
   <span class="tag am" aria-hidden="true">Morning</span>
   <span class="tag pm" aria-hidden="true">Evening</span>
-  <p class="horizon-empty" id="horizon-empty">No patients seen today. Add the first one to start the watch.</p>
+  <div class="horizon-empty" id="horizon-empty">
+    <p>No patients seen today. Add the first one to start the watch.</p>
+    <button class="btn" id="demo-start">Load demo day</button>
+  </div>
   <div id="dots"></div>
 </section>
 
@@ -63,7 +66,7 @@
 
       <div class="thread" id="thread" aria-live="polite"></div>
       <form class="ask" id="ask">
-        <label class="grow"><span class="sr">Ask Himdal about this patient</span>
+        <label class="grow"><span class="sr">Ask Heimdall about this patient</span>
           <textarea id="input" rows="1" dir="auto" placeholder="Ask about this patient"></textarea></label>
         <button class="btn" id="send">Ask</button>
       </form>
@@ -96,7 +99,7 @@
 
 <footer class="foot">
   <p class="warn" id="storewarn" role="alert" hidden>Browser storage is full, so the last change was not saved. Remove patients you no longer need.</p>
-  <p>Decision support, not a diagnosis. The physician decides. The marked region shows where the model looked; it is not a confirmed lesion. Patient details are kept in this browser only.</p>
+  <p>Decision support, not a diagnosis. The physician decides. The marked region shows where the model looked; it is not a confirmed lesion. Names and chats stay in this browser; results are also saved on the computer that runs Heimdall, under the patient’s phone number. Removing a patient deletes both.</p>
 </footer>
 
 <dialog id="pdlg">
@@ -110,8 +113,8 @@
 </dialog>
 
 <dialog id="sdlg" aria-labelledby="sdlg-title">
-  <h2 id="sdlg-title">Groq keys</h2>
-  <p class="note">Himdal writes its replies with Groq. Add up to 10 keys: when one reaches its limit, the next ready key is used straight away. Keys are saved on this computer only; just the last four characters are shown here.</p>
+  <h2 id="sdlg-title">Settings</h2>
+  <p class="note">Heimdall writes its replies with Groq. Add up to 10 keys: when one reaches its limit, the next ready key is used straight away. Keys are saved on this computer only; just the last four characters are shown here.</p>
   <ul class="keys" id="keys"></ul>
   <p class="note" id="keys-empty">No keys yet. Without a key, forms and images still get a written report.</p>
   <form id="kform" class="kform">
@@ -119,6 +122,10 @@
     <button class="btn solid" id="kadd">Add key</button>
   </form>
   <p class="note" id="kmsg" role="status"></p>
+  <h2 class="second">Demo day</h2>
+  <p class="note">Nine made-up patients with results recorded from the real models on 12 December 2026. Loading again starts the demo over. Your own patients are not touched.</p>
+  <div class="btns start"><button type="button" class="btn" id="demo-load">Load demo day</button><button type="button" class="link" id="demo-clear">Remove demo patients</button></div>
+  <p class="note" id="dmsg" role="status"></p>
   <div class="btns"><span class="note grow" id="kcount"></span><button type="button" class="btn" id="sclose">Done</button></div>
 </dialog>
 

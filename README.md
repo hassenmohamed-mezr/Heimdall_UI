@@ -1,7 +1,7 @@
-# HIMDAL UI
+# Heimdall UI
 
-The doctor-facing interface of HIMDAL, the breast-cancer decision-support project. It holds no models and no
-backend; it calls the HIMDAL backend at `/api/chat`.
+The doctor-facing interface of Heimdall, the breast-cancer decision-support project. It holds no models and no
+backend; it calls the Heimdall backend at `/api/chat`.
 
 ## The idea
 
@@ -38,12 +38,13 @@ js/level.js           level, verdict and positions (pure functions)
 js/view.js            draws everything from the store (textContent only, no HTML from data)
 js/chat.js            sends a question, the clinical form or an image; applies results
 js/settings.js        the Groq keys screen
+js/demo.js            Load demo day / Remove demo patients
 js/tools/             one file per backend tool: clinical.js, mammography.js
 ```
 
 ## Run
 
-The HIMDAL launcher serves this folder from the backend on port 8000. To work on the UI alone, set
+The Heimdall launcher serves this folder from the backend on port 8000. To work on the UI alone, set
 `USE_MOCK = true` in `js/api.js` and serve the folder (ES modules do not work from `file://`):
 
 ```sh
@@ -54,12 +55,14 @@ python -m http.server 8080
 
 The gear button opens the list of Groq keys (up to 10). When a key reaches its limit the backend moves to the next ready
 key by itself; a key Groq rejects is set aside. The screen shows only the last four characters of each key. Keys can be
-changed only on the computer that runs Himdal (the backend refuses other computers unless `SETTINGS_FROM_NETWORK=1`).
+changed only on the computer that runs Heimdall (the backend refuses other computers unless `SETTINGS_FROM_NETWORK=1`).
 
 ## Privacy
 
-Patient name, phone, signals and messages are kept in this browser's local storage, unencrypted, on this device
-only. Images are never stored; the last image of a patient stays in memory until the page is reloaded. Use
+Patient name, phone, signals and messages are kept in this browser's local storage, unencrypted. The backend also saves
+the latest results, under the phone number, on the computer that runs it. **Remove patient** deletes both; if the backend
+does not answer, the patient stays and the screen says so. Images are never stored; the last image of a patient stays in
+memory until the page is reloaded. Use
 synthetic data for demonstrations.
 
 ## Add a tool

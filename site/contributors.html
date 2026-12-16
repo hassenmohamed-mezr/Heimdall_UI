@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Contributors · Himdal</title>
+<title>Contributors · Heimdall</title>
 <link rel="icon" href="/site/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="/" aria-label="Himdal home"><img src="/site/mark.svg" width="34" height="20" alt=""> Himdal <span class="pill">Demo</span></a>
+  <a class="brand" href="/" aria-label="Heimdall home"><img src="/site/mark.svg" width="34" height="20" alt=""> Heimdall <span class="pill">Demo</span></a>
   <nav class="nav" aria-label="Pages">
     <a href="/">Home</a>
     <a href="/app/team.html" id="edit-team" hidden>Edit team</a>
@@ -23,7 +23,7 @@
   <section class="page-head" aria-labelledby="t">
     <p class="kicker">Contributors</p>
     <h2 id="t" style="font-weight:600;font-size:clamp(36px,5vw,64px);line-height:1.05;letter-spacing:-.025em;max-width:16ch">The people behind the watch.</h2>
-    <p class="intro" style="margin-top:18px;max-width:52ch;color:var(--ink-2)">The team and the supervisor building Himdal. More members will be added soon.</p>
+    <p class="intro" style="margin-top:18px;max-width:52ch;color:var(--ink-2)">The team and the supervisor building Heimdall. More members will be added soon.</p>
   </section>
   <section class="people" id="people" aria-label="Contributors">
     <article class="member">
@@ -70,7 +70,7 @@
       cards.push('<div class="person soon"><div><div class="ph"></div><b>Coming soon</b></div></div>');
     document.getElementById('people').innerHTML = cards.join('');
   }).catch(() => {});                                        // keep the cards written in this page
-  fetch('/api/session').then(r => r.json()).then(s => { if (s.auth && s.signedIn) { document.getElementById('edit-team').hidden = false; const b = document.querySelector('.nav .btn.solid'); if (b) { b.textContent = 'Open Himdal'; b.href = '/app/'; } } }).catch(() => {});
+  fetch('/api/session').then(r => r.json()).then(s => { if (s.auth && s.signedIn) { document.getElementById('edit-team').hidden = false; const b = document.querySelector('.nav .btn.solid'); if (b) { b.textContent = 'Open Heimdall'; b.href = '/app/'; } } }).catch(() => {});
 })();
 </script>
 </body>

@@ -12,7 +12,7 @@
     const r = await fetch(url, { method, body, headers: body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {} });
     if (r.status === 401) { location.assign('/login?next=/app/team.html'); throw new Error('Sign in again.'); }
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.detail || `Himdal answered ${r.status}.`);
+    if (!r.ok) throw new Error(data.detail || `Heimdall answered ${r.status}.`);
     return data;
   }
 

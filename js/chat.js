@@ -29,14 +29,14 @@ export async function send({ message = '', clinical = null, image = null }) {
   if (message) store.say(p, 'user', message);
   if (clinical) store.say(p, 'user', 'Clinical data entered (age ' + clinical.age + ').');
   if (image) store.say(p, 'user', 'Mammogram uploaded: ' + image.name);
-  setBusy(true, image ? 'Analysing the mammogram…' : clinical ? 'Estimating the risk…' : 'Himdal is thinking…');
+  setBusy(true, image ? 'Analysing the mammogram…' : clinical ? 'Estimating the risk…' : 'Heimdall is thinking…');
   let res;
   try {
     res = await sendMessage({ sessionId: p.id, message, clinical, image: image && image.file });
   } catch (e) {
     setBusy(false);
     const ar = /[؀-ۿ]/.test(message);
-    store.say(p, 'err', ar ? 'تعذّر الاتصال بخدمة هايمدال. تأكد أنها تعمل ثم حاول مرة أخرى.' : 'The Himdal service could not be reached. Check that it is running, then try again.');
+    store.say(p, 'err', ar ? 'تعذّر الاتصال بخدمة هايمدال. تأكد أنها تعمل ثم حاول مرة أخرى.' : 'The Heimdall service could not be reached. Check that it is running, then try again.');
     return;
   }
   setBusy(false);

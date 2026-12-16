@@ -1,5 +1,5 @@
 // Patients, kept in this browser's localStorage only. Images are never stored (they would fill the ~5 MB quota);
-// the last analysed image of each patient is kept in memory until the page is reloaded.
+// the last analysed image of each patient is kept in memory until the page is reloaded (demo patients keep a link to theirs).
 const KEY = 'himdal.sessions';
 let patients = [];
 let currentId = null;
@@ -15,7 +15,7 @@ function migrate(p) {
   return {
     id: p.id, name: p.name, phone: p.phone,
     created: p.created || p.updated || Date.now(), updated: p.updated || Date.now(),
-    clinical: p.clinical || null, mammo: p.mammo || null,
+    clinical: p.clinical || null, mammo: p.mammo || null, film: p.film || null,
     messages: (p.messages || []).map(m => ('text' in m ? m : { role: m.role, text: textOf(m.html) }))
       .filter(m => m.text)
   };
@@ -46,7 +46,7 @@ function changed() {
 export const onChange = fn => listeners.add(fn);
 export const all = () => patients;
 export const current = () => patients.find(p => p.id === currentId) || null;
-export const image = id => images.get(id) || null;
+export const image = id => images.get(id) || (patients.find(p => p.id === id) || {}).film || null;
 
 const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 export const today = () => patients.filter(p => sameDay(p.updated, Date.now()));
@@ -76,6 +76,26 @@ export function remove(id) {
   images.delete(id);
   if (currentId === id) currentId = null;
   changed();
+}
+
+// The demo day: fresh copies of the nine patients, spread from the morning (at most eight hours back) until now.
+export const isDemo = p => /^demo-\d+$/.test(p.id);
+export function loadDemo(list) {
+  const now = Date.now(), midnight = new Date(now).setHours(0, 1, 0, 0);
+  const start = Math.min(now, Math.max(midnight, now - 8 * 3600e3));
+  removeDemo(false);
+  list.forEach((p, i) => {
+    const at = Math.round(start + (now - start) * (i + 1) / list.length);
+    patients.push({ ...p, phone: 'demo patient', created: at, updated: at,
+      clinical: p.clinical && { ...p.clinical, at }, mammo: p.mammo && { ...p.mammo, at } });
+  });
+  changed();
+}
+export function removeDemo(notify = true) {
+  patients.filter(isDemo).forEach(p => images.delete(p.id));
+  if (currentId && /^demo-\d+$/.test(currentId)) currentId = null;
+  patients = patients.filter(p => !isDemo(p));
+  if (notify) changed();
 }
 
 export function update(p, patch) {
