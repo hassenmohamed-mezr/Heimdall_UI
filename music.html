@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music · Heimdall</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/site/mark.svg" type="image/svg+xml">
+<script src="/site/i18n.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/site.css">
+</head>
+<body class="admin">
+<header class="bar">
+  <a class="brand" href="/app/" aria-label="Back to Heimdall"><img src="/site/mark.svg" width="34" height="20" alt=""> Heimdall</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="/app/team.html">Team</a>
+    <button class="btn lang" type="button" data-lang translate="no" lang="ar">عربي</button>
+    <a class="btn" href="/app/">Back to Heimdall</a>
+  </nav>
+</header>
+
+<main class="admin-main">
+  <p class="kicker">Music</p>
+  <h1 class="admin-title">The music visitors hear</h1>
+  <p class="intro">It plays quietly on the home, contributors and sign-in pages, starting with the visitor’s first click. It never plays inside the clinic screen.</p>
+  <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+  <section class="admin-card music-set">
+    <label class="switch"><input type="checkbox" id="enabled" role="switch"><span>Play music for visitors</span></label>
+    <label class="volume"><span>Volume</span><input type="range" id="volume" min="1" max="30" step="1"><output id="volume-out" for="volume" translate="no"></output></label>
+    <p class="cap">8 to 12% is comfortable for background music.</p>
+  </section>
+
+  <h2 class="music-title" id="list-title">Tracks</h2>
+  <ul class="tracks" id="tracks" aria-labelledby="list-title"></ul>
+
+  <section class="admin-card" aria-labelledby="add-title">
+    <h2 id="add-title">Add a track</h2>
+    <p class="cap">MP3 or OGG, up to 15 MB. One to three minutes of calm music without singing works best. Use only music you have the right to publish.</p>
+    <div class="actions music-add"><button type="button" class="btn solid" id="pick">Choose a file</button></div>
+  </section>
+</main>
+<input type="file" id="file" accept=".mp3,.ogg,audio/mpeg,audio/ogg" hidden>
+<script src="/site/music-admin.js"></script>
+</body>
+</html>

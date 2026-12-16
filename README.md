@@ -78,6 +78,13 @@ mammogram and the map of Egypt do not).
 - A form or an image gets its report in the language of the interface; a typed question in the language it was asked in.
 - Names are shown as they were entered.
 
+## Welcome music
+
+`site/sound.js` plays the track chosen on the Music screen (`music.html`, from Settings) on the home, contributors and
+sign-in pages, never inside the app. Browsers allow no sound before the first click, tap or key, so it starts there with a
+3 s fade-in, fades out over the last 4 s of each round, pauses in a hidden tab and continues across pages. The round button
+mutes it and the choice is remembered. Nothing is shown when no track is chosen or the music is off.
+
 ## Add a tool
 
 1. Add `js/tools/<name>.js` exporting `{ id, apply(patient, data) }`, where `id` is the backend tool id.

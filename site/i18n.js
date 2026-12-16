@@ -169,6 +169,24 @@
     'The demo day could not be loaded. Check that Heimdall is running.': 'تعذّر تحميل اليوم التجريبي. تأكد أن هايمدال يعمل.', 'The demo patients were removed.': 'تم حذف المريضات التجريبيات.',
     'They were not removed: the Heimdall service did not answer.': 'لم يتم الحذف: خدمة هايمدال لم تستجب.', 'The Heimdall service returned {n}.': 'ردت خدمة هايمدال بالرمز {n}.',
 
+    // ---- music
+    'Play music': 'تشغيل الموسيقى', 'Turn the music off': 'كتم الموسيقى', 'Welcome music': 'موسيقى الاستقبال', 'Choose the music': 'اختيار الموسيقى',
+    'Quiet background music for visitors of the public pages. Choose the track, its volume, or turn it off.': 'موسيقى خلفية هادئة لزوار الصفحات العامة. اختر المقطوعة ومستوى الصوت، أو أوقفها.',
+    'Music · Heimdall': 'الموسيقى · هايمدال', 'Music': 'الموسيقى', 'The music visitors hear': 'الموسيقى التي يسمعها الزوار',
+    'It plays quietly on the home, contributors and sign-in pages, starting with the visitor’s first click. It never plays inside the clinic screen.':
+      'تعمل بهدوء في الصفحة الرئيسية وفريق العمل وتسجيل الدخول، وتبدأ مع أول ضغطة من الزائر. ولا تعمل أبداً داخل شاشة العيادة.',
+    'Play music for visitors': 'تشغيل الموسيقى للزوار', 'Volume': 'مستوى الصوت', '8 to 12% is comfortable for background music.': 'من 8 إلى 12% مستوى مريح لموسيقى الخلفية.',
+    'Tracks': 'المقطوعات', 'Plays on the site': 'تعمل على الموقع', 'Use this one': 'استخدام هذه', 'Play {name} on the site': 'تشغيل {name} على الموقع', 'Title': 'العنوان', 'Listen': 'استماع', 'Stop': 'إيقاف',
+    'No tracks yet. Add the first one below.': 'لا توجد مقطوعات بعد. أضف الأولى بالأسفل.', 'Add a track': 'إضافة مقطوعة', 'Choose a file': 'اختيار ملف',
+    'MP3 or OGG, up to 15 MB. One to three minutes of calm music without singing works best. Use only music you have the right to publish.':
+      'MP3 أو OGG حتى 15 ميجابايت. الأنسب موسيقى هادئة بلا غناء، من دقيقة إلى ثلاث دقائق. استخدم فقط ما لديك حق نشره.',
+    'Saved. Visitors hear it from their next page.': 'تم الحفظ. سيسمعها الزوار من الصفحة التالية.', 'Title saved.': 'تم حفظ العنوان.', 'Volume saved.': 'تم حفظ مستوى الصوت.',
+    'Music is on.': 'الموسيقى تعمل.', 'Music is off.': 'الموسيقى متوقفة.', 'Adding the track…': 'جارٍ إضافة المقطوعة…', 'Track added.': 'تمت إضافة المقطوعة.',
+    'Track added. It is longer than three minutes, so pages load it more slowly.': 'تمت إضافة المقطوعة. مدتها أطول من ثلاث دقائق، لذلك سيكون تحميلها أبطأ.',
+    'Remove {name}? The file is deleted from Heimdall.': 'حذف {name}؟ سيُحذف الملف من هايمدال.', 'This track could not be played.': 'تعذّر تشغيل هذه المقطوعة.', 'No such track.': 'هذه المقطوعة غير موجودة.',
+    'The music must be an MP3 or OGG file.': 'يجب أن يكون الملف MP3 أو OGG.', 'The file is too large (at most 15 MB).': 'الملف كبير جداً (الحد 15 ميجابايت).', 'Title is required.': 'العنوان مطلوب.',
+    'The list is full (20 tracks). Remove one first.': 'القائمة ممتلئة (20 مقطوعة). احذف واحدة أولاً.', 'Volume must be between 0 and 30.': 'مستوى الصوت يجب أن يكون من 0 إلى 30.',
+
     // ---- team editor
     'Team · Heimdall': 'الفريق · هايمدال', 'View the Contributors page': 'عرض صفحة فريق العمل', 'Who appears on the Contributors page': 'من يظهر في صفحة فريق العمل',
     'Changes show on the public page as soon as you save. Photos are cropped to the same 4:5 frame.': 'تظهر التغييرات في الصفحة العامة بمجرد الحفظ. تُقص كل الصور بنفس النسبة 4:5.',

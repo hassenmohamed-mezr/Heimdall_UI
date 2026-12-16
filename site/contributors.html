@@ -82,5 +82,6 @@
   fetch('/api/session').then(r => r.json()).then(s => { if (s.auth && s.signedIn) { document.getElementById('edit-team').hidden = false; const b = document.querySelector('.nav .btn.solid'); if (b) { b.textContent = t('Open Heimdall'); b.href = '/app/'; } } }).catch(() => {});
 })();
 </script>
+<script src="/site/sound.js" defer></script>
 </body>
 </html>
