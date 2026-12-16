@@ -1,6 +1,7 @@
 import { update } from '../store.js';
 
 // Form values -> the exact field names/types the clinical risk tool expects.
+const { t } = window.i18n;
 const yesNo = v => (v === 'yes' ? true : v === 'no' ? false : null);
 const text = v => (v === '' || v == null ? null : v);
 const number = v => (v === '' || v == null ? null : Number(v));
@@ -28,14 +29,14 @@ const DENSITY = { 'almost entirely fat': 'A', 'scattered fibroglandular': 'B', '
 // One short line of the factors that were given, for the signal note.
 export function factorLine(inputs = {}) {
   const out = [];
-  if (inputs.breast_density) out.push('density ' + DENSITY[inputs.breast_density]);
+  if (inputs.breast_density) out.push(t('density {x}', { x: DENSITY[inputs.breast_density] }));
   const rel = inputs.first_degree_relatives_with_breast_cancer;
-  if (rel === '1') out.push('one first-degree relative');
-  if (rel === '2+') out.push('two or more first-degree relatives');
-  if (inputs.prior_breast_procedure === true) out.push('prior breast procedure');
-  if (inputs.currently_on_hrt === true) out.push('on HRT');
-  if (inputs.last_mammogram_result === 'false positive') out.push('previous false positive');
-  return out.join(', ');
+  if (rel === '1') out.push(t('one first-degree relative'));
+  if (rel === '2+') out.push(t('two or more first-degree relatives'));
+  if (inputs.prior_breast_procedure === true) out.push(t('prior breast procedure'));
+  if (inputs.currently_on_hrt === true) out.push(t('on HRT'));
+  if (inputs.last_mammogram_result === 'false positive') out.push(t('previous false positive'));
+  return out.join(window.i18n.lang === 'ar' ? '، ' : ', ');
 }
 
 export default {

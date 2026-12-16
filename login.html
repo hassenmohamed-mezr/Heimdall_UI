@@ -6,6 +6,7 @@
 <title>Sign in · Heimdall</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/site/mark.svg" type="image/svg+xml">
+<script src="/site/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -17,6 +18,7 @@
   <div class="horizon-line" aria-hidden="true"></div>
   <i class="dot rise" style="--d:.4s" aria-hidden="true"></i>
 
+  <button class="btn lang" type="button" data-lang translate="no" lang="ar">عربي</button>
   <form class="card" id="form" novalidate>
     <a class="brand" href="/"><img src="/site/mark.svg" width="34" height="20" alt=""> Heimdall</a>
     <h1>Sign in</h1>
@@ -24,12 +26,12 @@
 
     <div class="field-row">
       <label for="username">Username</label>
-      <div class="input"><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+      <div class="input"><input id="username" dir="ltr" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
     </div>
     <div class="field-row">
       <label for="password">Password</label>
       <div class="input">
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <input id="password" dir="ltr" name="password" type="password" autocomplete="current-password" required>
         <button class="peek" type="button" id="peek" aria-controls="password" aria-pressed="false">Show</button>
       </div>
     </div>
@@ -43,6 +45,7 @@
 </main>
 <script>
 (() => {
+  const { t } = i18n;
   const form = document.getElementById('form'), err = document.getElementById('error'), btn = document.getElementById('submit');
   const pw = document.getElementById('password'), peek = document.getElementById('peek');
   const raw = new URLSearchParams(location.search).get('next') || '/app/';
@@ -51,24 +54,24 @@
   peek.addEventListener('click', () => {
     const show = pw.type === 'password';
     pw.type = show ? 'text' : 'password';
-    peek.textContent = show ? 'Hide' : 'Show';
+    peek.textContent = t(show ? 'Hide' : 'Show');
     peek.setAttribute('aria-pressed', String(show));
   });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     err.textContent = '';
     const username = form.username.value.trim(), password = pw.value;
-    if (!username || !password) { err.textContent = 'Enter your username and password.'; return; }
-    btn.disabled = true; btn.textContent = 'Signing in…';
+    if (!username || !password) { err.textContent = t('Enter your username and password.'); return; }
+    btn.disabled = true; btn.textContent = t('Signing in…');
     try {
       const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }) });
       if (r.ok) { location.replace(next); return; }
-      err.textContent = r.status === 429 ? 'Too many attempts. Wait a few minutes, then try again.'
-                                         : 'That username and password do not match.';
+      err.textContent = t(r.status === 429 ? 'Too many attempts. Wait a few minutes, then try again.'
+                                           : 'That username and password do not match.');
       pw.select();
-    } catch { err.textContent = 'Heimdall is not answering. Check that it is running.'; }
-    btn.disabled = false; btn.textContent = 'Sign in';
+    } catch { err.textContent = t('Heimdall is not answering. Check that it is running.'); }
+    btn.disabled = false; btn.textContent = t('Sign in');
   });
 })();
 </script>

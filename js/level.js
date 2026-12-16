@@ -34,7 +34,7 @@ export function horizonY(p) {
   return clamp(HORIZON + 16 + 30 * (1 - r), HORIZON + 16, 86);
 }
 
-// Horizontal position from the time of the last change: 08:00 left, 20:00 right.
+// Horizontal position from the time of the last change: 08:00 at the start of the strip, 20:00 at its end (left to right, or right to left in Arabic).
 export function horizonX(time) {
   const d = new Date(time);
   const h = d.getHours() + d.getMinutes() / 60;
@@ -43,26 +43,27 @@ export function horizonX(time) {
 
 const pct = (v, nd = 2) => (v * 100).toFixed(nd) + '%';
 
+// title and why are the English sentences; the view shows them in the chosen language.
 export function verdict(p) {
   const lv = level(p);
   const c = p.clinical, m = p.mammo;
   const clinAbove = clinicalRatio(c) > 1;
   if (lv === 'alert') {
     return { tone: 'alert', title: 'Above the line. Needs your review.',
-      why: 'The mammogram score is above the alert threshold.'
-        + (clinAbove ? ' Her clinical risk is also above the reference for her age.' : c ? ' Her clinical risk is not above the reference for her age.' : ' No clinical data yet.') };
+      why: ['The mammogram score is above the alert threshold.',
+        clinAbove ? 'Her clinical risk is also above the reference for her age.' : c ? 'Her clinical risk is not above the reference for her age.' : 'No clinical data yet.'] };
   }
   if (lv === 'watch') {
     return { tone: 'watch', title: 'Near the line.',
-      why: 'Her clinical risk is above the reference for her age.'
-        + (m ? ' The mammogram score is below its threshold.' : ' No mammogram has been analysed.') };
+      why: ['Her clinical risk is above the reference for her age.',
+        m ? 'The mammogram score is below its threshold.' : 'No mammogram has been analysed.'] };
   }
   if (lv === 'quiet') {
     return { tone: 'quiet', title: 'Below the line.',
-      why: 'No signal is above its reference.'
-        + (!m ? ' No mammogram has been analysed.' : !c ? ' No clinical data yet.' : '') };
+      why: ['No signal is above its reference.',
+        ...(!m ? ['No mammogram has been analysed.'] : !c ? ['No clinical data yet.'] : [])] };
   }
-  return { tone: 'none', title: 'No signals yet.', why: 'Enter clinical data or upload a mammogram.' };
+  return { tone: 'none', title: 'No signals yet.', why: ['Enter clinical data or upload a mammogram.'] };
 }
 
 export { pct };

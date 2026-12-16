@@ -27,7 +27,7 @@ a{color:inherit}
 .watch{position:relative;flex:1;min-height:clamp(240px,34vh,360px);margin:48px calc(-1 * clamp(20px,5vw,64px)) 22px}
 .watch .zone{position:absolute;inset:0 0 62% 0;background:linear-gradient(180deg,transparent 0%,var(--horn-tint) 100%);opacity:.7}
 .watch .horizon-line{top:38%}
-.wtag{position:absolute;left:clamp(20px,5vw,64px);top:calc(38% - 30px);font-size:13px;font-weight:500;color:var(--horn-ink)}
+.wtag{position:absolute;inset-inline-start:clamp(20px,5vw,64px);top:calc(38% - 30px);font-size:13px;font-weight:500;color:var(--horn-ink)}
 .sky{position:absolute;inset:0 0 50% 0;background:linear-gradient(180deg,transparent 0%,var(--horn-tint) 100%);opacity:.55}
 .horizon-line{position:absolute;left:0;right:0;top:56%;height:2px;background:var(--ink)}
 .field{position:absolute;inset:0}
@@ -59,8 +59,8 @@ section.block{padding:clamp(72px,10vw,140px) clamp(20px,5vw,64px)}
 .block h2{font-weight:600;font-size:clamp(32px,4.2vw,56px);line-height:1.05;letter-spacing:-.025em;max-width:18ch}
 .block .intro{margin-top:18px;max-width:52ch;color:var(--ink-2)}
 .readings{margin-top:64px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
-.reading{padding:34px 34px 10px 0}
-.reading+.reading{padding-left:34px;border-left:1px solid var(--line)}
+.reading{padding-block:34px 10px;padding-inline:0 34px}
+.reading+.reading{padding-inline-start:34px;border-inline-start:1px solid var(--line)}
 .reading h3{font-weight:500;font-size:22px;margin:18px 0 10px}
 .reading p{color:var(--ink-2);max-width:32ch}
 .metric{margin-top:30px;display:flex;align-items:baseline;gap:12px}
@@ -102,7 +102,7 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
 .input{position:relative}
 .input input{width:100%;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font:400 16px Alexandria,sans-serif;color:var(--ink);transition:border-color .2s,box-shadow .2s}
 .input input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--horn) 25%,transparent)}
-.peek{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;font:500 13px Alexandria,sans-serif;color:var(--muted);padding:8px 10px;cursor:pointer;border-radius:8px}
+.peek{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;font:500 13px Alexandria,sans-serif;color:var(--muted);padding:8px 10px;cursor:pointer;border-radius:8px}
 .card .btn{width:100%;margin-top:8px}
 .card .btn[disabled]{opacity:.6;cursor:wait}
 .error{min-height:24px;margin-top:14px;font-size:14px;color:#9B2C1F;font-weight:500}
@@ -111,7 +111,7 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
 
 @media (max-width:860px){
   .readings{grid-template-columns:1fr}
-  .reading,.reading+.reading{padding:30px 0;border-left:0;border-bottom:1px solid var(--line)}
+  .reading,.reading+.reading{padding:30px 0;border-inline-start:0;border-bottom:1px solid var(--line)}
   .level{grid-template-columns:1fr;gap:8px}
   .roadmap{grid-template-columns:1fr}
   .auth .dot.rise{left:calc(50% + 120px);top:calc(50% - 260px)}
@@ -125,7 +125,7 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
 .nav{display:flex;align-items:center;gap:26px}
 .nav a:not(.btn){font-size:15px;font-weight:400;text-decoration:none;color:var(--ink-2)}
 .nav a:not(.btn):hover{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
-.demo-note{margin-top:22px;max-width:52ch;font-size:14px;color:var(--muted);padding-left:14px;border-left:2px solid var(--horn)}
+.demo-note{margin-top:22px;max-width:52ch;font-size:14px;color:var(--muted);padding-inline-start:14px;border-inline-start:2px solid var(--horn)}
 .demo-note b{font-weight:600;color:var(--horn-ink)}
 
 .egypt{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,96px);align-items:center}
@@ -142,8 +142,8 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
 .gov.more b{color:var(--muted);font-weight:400;font-size:17px}
 
 .tools{margin-top:56px;display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--line)}
-.tool{padding:34px 34px 34px 0;border-bottom:1px solid var(--line)}
-.tool:nth-child(even){padding-left:34px;border-left:1px solid var(--line)}
+.tool{padding-block:34px;padding-inline:0 34px;border-bottom:1px solid var(--line)}
+.tool:nth-child(even){padding-inline-start:34px;border-inline-start:1px solid var(--line)}
 .tool h3{font-weight:500;font-size:22px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
 .tool h3::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--horn)}
 .tool p{color:var(--ink-2);max-width:44ch}
@@ -159,7 +159,7 @@ footer{padding:28px clamp(20px,5vw,64px) 40px;display:flex;justify-content:space
   .egypt{grid-template-columns:1fr}
   .nile{height:380px}
   .tools{grid-template-columns:1fr}
-  .tool,.tool:nth-child(even){padding:28px 0;border-left:0}
+  .tool,.tool:nth-child(even){padding:28px 0;border-inline-start:0}
   .people{grid-template-columns:1fr}
   .nav a:not(.btn){display:none}
 }
@@ -233,8 +233,8 @@ section.admin-card{margin-top:28px}
 
 /* ---------- planned tools: veiled until the visitor looks at one */
 .tools.alive .tool{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(16px,2.4vw,40px);align-items:center;min-height:272px;outline-offset:-3px;cursor:default;transition:background .45s}
-.tools.alive .tool:nth-child(odd){padding-right:34px}
-.tools.alive .tool:nth-child(even){padding-right:0}
+.tools.alive .tool:nth-child(odd){padding-inline-end:34px}
+.tools.alive .tool:nth-child(even){padding-inline-end:0}
 .tools.alive .tool h3::before{display:none}
 .tool .lid{width:30px;height:20px;flex:none;overflow:visible}
 .tool .lid path{fill:none;stroke:var(--steel);stroke-width:1.8;stroke-linecap:round;transition:stroke .4s}
@@ -251,8 +251,8 @@ section.admin-card{margin-top:28px}
 .tools.alive .tool.on h3,.tools.alive .tool.on p,.tool.on .art{opacity:1;filter:none}
 .tools.alive.looking .tool:not(.on) h3{opacity:.4}
 .tools.alive.looking .tool:not(.on) .art{opacity:.28}
-.tool .plan{position:absolute;right:34px;top:18px;font-size:12px;font-weight:500;color:var(--horn-ink);opacity:0;transition:opacity .4s}
-.tool:nth-child(even) .plan{right:0}
+.tool .plan{position:absolute;inset-inline-end:34px;top:18px;font-size:12px;font-weight:500;color:var(--horn-ink);opacity:0;transition:opacity .4s}
+.tool:nth-child(even) .plan{inset-inline-end:0}
 .tool.on .plan{opacity:1}
 .art text{font-family:Alexandria,system-ui,sans-serif;fill:var(--ink)}
 .art .q{fill:var(--muted)}
@@ -304,5 +304,25 @@ section.admin-card{margin-top:28px}
 @keyframes t-her{0%,20%{transform:translateY(92px)}28%,35%{transform:translateY(66px)}43%,50%{transform:translateY(44px)}58%,100%{transform:none}}
 
 @media (max-width:1080px){.tool .plan{top:auto;bottom:9px}.tools.alive .tool{grid-template-columns:1fr;align-content:start}}
-@media (max-width:860px){.tools.alive .tool:nth-child(n){padding:28px 0}.tool .plan,.tool:nth-child(even) .plan{right:0}}
+@media (max-width:860px){.tools.alive .tool:nth-child(n){padding:28px 0}.tool .plan,.tool:nth-child(even) .plan{inset-inline-end:0}}
 @media (prefers-reduced-motion:reduce){.tools.alive .tool h3,.tools.alive .tool p,.tool .art{opacity:1!important;filter:none!important}}
+
+/* ---------- Arabic (right to left). Layout turns by itself through the logical properties above. */
+.btn.lang{min-width:88px;padding:0 18px}
+.auth>.lang{position:absolute;z-index:2;top:22px;inset-inline-end:clamp(20px,5vw,64px)}
+.nile-map,.art{direction:ltr}                                   /* drawings place their labels by hand */
+.nile-map .key.rtl,[dir=rtl] .nile-map .key.ltr{display:none}
+[dir=rtl] .nile-map .key.rtl{display:inline}
+/* the planned-tool drawings tell a story that flows with the reading direction: mirror them, then turn the words back */
+[dir=rtl] .art{transform:scaleX(-1)}
+[dir=rtl] .art text{transform:scaleX(-1);transform-box:fill-box;transform-origin:center}
+[lang=ar] body{font-weight:400;line-height:1.8}
+/* joined letters take no letter-spacing; tall letters need more line height */
+[lang=ar] :is(h1,h2,h3,text,.pill,.page-head h2){letter-spacing:0!important}
+[lang=ar] .hero h1{font-size:clamp(38px,5.6vw,80px);line-height:1.28}
+[lang=ar] :is(.block h2,.page-head h2,.admin-title,.card h1){line-height:1.35!important}
+[lang=ar] .nile-map text{font-style:normal}
+[dir=rtl] .member h3{text-align:right}                           /* names may be written in Latin letters */
+[lang=ar] .lead{max-width:44ch}
+.bar .btn{white-space:nowrap}
+@media (max-width:560px){.bar{padding-inline:16px}.bar .btn{padding:0 13px;min-height:44px;font-size:14px}.bar .brand{gap:8px;font-size:16px;letter-spacing:.03em}.bar .brand img{width:28px;height:auto}.btn.lang{min-width:0}.nav{gap:8px}.bar .pill{display:none}}

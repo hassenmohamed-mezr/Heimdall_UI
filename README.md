@@ -65,6 +65,19 @@ does not answer, the patient stays and the screen says so. Images are never stor
 memory until the page is reloaded. Use
 synthetic data for demonstrations.
 
+## Arabic and English
+
+The button in the header of every page switches the whole interface; the choice is remembered in the browser. Arabic is
+laid out from right to left: the day on the horizon, the risk tracks, the conversation and the drawings turn with it (the
+mammogram and the map of Egypt do not).
+
+- `site/i18n.js` holds the Arabic texts. The English text in the pages is the key: add a new text there too, or it stays
+  English in the Arabic interface.
+- Scripts write text with `t('Age {n}', { n })` and redraw on the `langchange` event.
+- Style sheets use logical properties (`inset-inline-start`, `padding-inline`), never left/right, for anything that must turn.
+- A form or an image gets its report in the language of the interface; a typed question in the language it was asked in.
+- Names are shown as they were entered.
+
 ## Add a tool
 
 1. Add `js/tools/<name>.js` exporting `{ id, apply(patient, data) }`, where `id` is the backend tool id.

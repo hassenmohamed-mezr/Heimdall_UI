@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contributors · Heimdall</title>
 <link rel="icon" href="/site/mark.svg" type="image/svg+xml">
+<script src="/site/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -16,6 +17,7 @@
   <nav class="nav" aria-label="Pages">
     <a href="/">Home</a>
     <a href="/app/team.html" id="edit-team" hidden>Edit team</a>
+    <button class="btn lang" type="button" data-lang translate="no" lang="ar">عربي</button>
     <a class="btn solid" href="/login">Sign in</a>
   </nav>
 </header>
@@ -28,22 +30,22 @@
   <section class="people" id="people" aria-label="Contributors">
     <article class="member">
       <img src="/site/team/mahmoud.jpg" alt="Portrait of Eng. Mahmoud Talaat" width="640" height="800" loading="lazy">
-      <h3>Eng. Mahmoud Talaat</h3>
+      <h3 dir="auto" translate="no">Eng. Mahmoud Talaat</h3>
       <p class="role">Supervisor</p>
     </article>
     <article class="member">
       <img src="/site/team/hassen.jpg" alt="Portrait of Eng. Hassen Mohamed" width="640" height="800" loading="lazy">
-      <h3>Eng. Hassen Mohamed</h3>
+      <h3 dir="auto" translate="no">Eng. Hassen Mohamed</h3>
       <p class="role">Team Leader and Orchestration</p>
     </article>
     <article class="member">
       <img src="/site/team/abdelrahman.jpg" alt="Portrait of Eng. Abdelrahman Kadry" width="640" height="800" loading="lazy">
-      <h3>Eng. Abdelrahman Kadry</h3>
+      <h3 dir="auto" translate="no">Eng. Abdelrahman Kadry</h3>
       
     </article>
     <article class="member">
       <img src="/site/team/irene.jpg" alt="Portrait of Eng. Irene Hedra" width="640" height="800" loading="lazy">
-      <h3>Eng. Irene Hedra</h3>
+      <h3 dir="auto" translate="no">Eng. Irene Hedra</h3>
       
     </article>
     <div class="person soon"><div><div class="ph"></div><b>Coming soon</b></div></div>
@@ -57,20 +59,27 @@
 </footer>
 <script>
 (() => {
+  const { t } = i18n;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  fetch('/api/team').then(r => r.ok ? r.json() : Promise.reject()).then(t => {
-    const cards = t.members.map(m => `
+  let team = null;
+  const draw = () => {
+    if (!team) return;
+    const cards = team.members.map(m => `
     <article class="member">
-      ${m.photo ? `<img src="${esc(m.photo)}" alt="Portrait of ${esc(m.name)}" width="640" height="800" loading="lazy">`
+      ${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(t('Portrait of {name}', m))}" width="640" height="800" loading="lazy">`
                 : `<div class="nophoto" aria-hidden="true"></div>`}
-      <h3>${esc(m.name)}</h3>
+      <h3 dir="auto" translate="no">${esc(m.name)}</h3>
       ${m.role ? `<p class="role">${esc(m.role)}</p>` : ''}
     </article>`);
-    for (let i = t.members.length; i < t.slots; i++)
+    for (let i = team.members.length; i < team.slots; i++)
       cards.push('<div class="person soon"><div><div class="ph"></div><b>Coming soon</b></div></div>');
-    document.getElementById('people').innerHTML = cards.join('');
-  }).catch(() => {});                                        // keep the cards written in this page
-  fetch('/api/session').then(r => r.json()).then(s => { if (s.auth && s.signedIn) { document.getElementById('edit-team').hidden = false; const b = document.querySelector('.nav .btn.solid'); if (b) { b.textContent = 'Open Heimdall'; b.href = '/app/'; } } }).catch(() => {});
+    const people = document.getElementById('people');
+    people.innerHTML = cards.join('');
+    i18n.apply(people);
+  };
+  document.addEventListener('langchange', draw);
+  fetch('/api/team').then(r => r.ok ? r.json() : Promise.reject()).then(data => { team = data; draw(); }).catch(() => {});                                        // keep the cards written in this page
+  fetch('/api/session').then(r => r.json()).then(s => { if (s.auth && s.signedIn) { document.getElementById('edit-team').hidden = false; const b = document.querySelector('.nav .btn.solid'); if (b) { b.textContent = t('Open Heimdall'); b.href = '/app/'; } } }).catch(() => {});
 })();
 </script>
 </body>

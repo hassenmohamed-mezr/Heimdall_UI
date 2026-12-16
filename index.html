@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Heimdall</title>
+<script src="site/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -13,13 +14,14 @@
 <header class="top">
   <div class="brand">
     <svg width="34" height="20" viewBox="0 0 34 20" fill="none" aria-hidden="true"><path d="M1 10C6 3.5 11 1 17 1s11 2.5 16 9c-5 6.5-10 9-16 9S6 16.5 1 10Z" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="10" r="3.6" fill="#D9930F"/></svg>
-    <span>Heimdall</span>
+    <span translate="no">Heimdall</span>
   </div>
   <p class="summary" id="summary" aria-live="polite"></p>
   <div class="top-actions">
     <label class="earlier" id="earlier-wrap" hidden><span class="sr">Open an earlier patient</span>
-      <select id="earlier"><option value="">Earlier patients</option></select>
+      <select id="earlier" translate="no"><option value="">Earlier patients</option></select>
     </label>
+    <button class="btn lang" type="button" data-lang translate="no" lang="ar">عربي</button>
     <button class="btn icon-btn" id="settings" aria-label="Settings" title="Settings">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
     </button>
@@ -40,7 +42,7 @@
     <p>No patients seen today. Add the first one to start the watch.</p>
     <button class="btn" id="demo-start">Load demo day</button>
   </div>
-  <div id="dots"></div>
+  <div id="dots" translate="no"></div>
 </section>
 
 <main class="detail" id="detail">
@@ -52,7 +54,7 @@
   <div class="patient" id="patient" hidden>
     <section class="story" aria-label="Selected patient">
       <div class="who">
-        <h1 id="pname" dir="auto"></h1>
+        <h1 id="pname" dir="auto" translate="no"></h1>
         <span class="muted" id="pmeta"></span>
       </div>
       <p class="verdict" id="verdict"></p>
@@ -64,7 +66,7 @@
         <button class="link" id="remove">Remove patient</button>
       </div>
 
-      <div class="thread" id="thread" aria-live="polite"></div>
+      <div class="thread" id="thread" translate="no" aria-live="polite"></div>
       <form class="ask" id="ask">
         <label class="grow"><span class="sr">Ask Heimdall about this patient</span>
           <textarea id="input" rows="1" dir="auto" placeholder="Ask about this patient"></textarea></label>
@@ -90,7 +92,7 @@
         <p class="sig-note" id="mam-note">Upload a mammogram (DICOM, PNG or JPG) to add the second signal.</p>
       </div>
       <figure class="film" id="film">
-        <div class="frame" id="frame"><img id="film-img" alt=""><span class="roi" id="roi" hidden></span></div>
+        <div class="frame" id="frame" dir="ltr"><img id="film-img" alt=""><span class="roi" id="roi" hidden></span></div>
         <figcaption id="film-cap"></figcaption>
       </figure>
     </section>
@@ -106,7 +108,7 @@
   <form method="dialog" id="pform">
     <h2>Add patient</h2>
     <label>Full name<input name="name" required autocomplete="off" dir="auto"></label>
-    <label>Phone number<input name="phone" type="tel" required pattern="[+0-9 \-]{7,20}" title="Digits only, with an optional + or spaces"></label>
+    <label>Phone number<input name="phone" type="tel" dir="ltr" required pattern="[+0-9 \-]{7,20}" title="Digits only, with an optional + or spaces"></label>
     <p class="note">The phone number identifies the patient. An existing number opens her record.</p>
     <div class="btns"><button type="button" class="btn" id="pcancel">Cancel</button><button class="btn solid">Add patient</button></div>
   </form>
@@ -118,7 +120,7 @@
   <ul class="keys" id="keys"></ul>
   <p class="note" id="keys-empty">No keys yet. Without a key, forms and images still get a written report.</p>
   <form id="kform" class="kform">
-    <label class="grow"><span class="sr">Groq key</span><input id="kinput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_…"></label>
+    <label class="grow"><span class="sr">Groq key</span><input id="kinput" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="gsk_…"></label>
     <button class="btn solid" id="kadd">Add key</button>
   </form>
   <p class="note" id="kmsg" role="status"></p>

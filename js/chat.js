@@ -3,6 +3,7 @@ import { sendMessage } from './api.js';
 import * as store from './store.js';
 import tools from './tools/index.js';
 
+const { t } = window.i18n;
 const $ = id => document.getElementById(id);
 const BUSY_IDS = ['send', 'form', 'attach'];
 let busy = false;
@@ -23,27 +24,34 @@ function setBusy(on, text) {
   }
 }
 
+// A typed question is answered in its own language. A form or an image has no words, so its report follows the
+// interface; with the English interface it stays Arabic when the doctor's last question to her was in Arabic.
+function replyLanguage(p) {
+  if (window.i18n.lang === 'ar') return 'ar';
+  const asked = p.messages.filter(m => m.role === 'user' && !m.key).pop();
+  return asked && /[\u0600-\u06FF]/.test(asked.text) ? 'ar' : 'en';
+}
+
 export async function send({ message = '', clinical = null, image = null }) {
   const p = store.current();
   if (!p || busy) return;
   if (message) store.say(p, 'user', message);
-  if (clinical) store.say(p, 'user', 'Clinical data entered (age ' + clinical.age + ').');
-  if (image) store.say(p, 'user', 'Mammogram uploaded: ' + image.name);
-  setBusy(true, image ? 'Analysing the mammogram…' : clinical ? 'Estimating the risk…' : 'Heimdall is thinking…');
+  if (clinical) store.note(p, 'user', 'Clinical data entered (age {n}).', { n: clinical.age });
+  if (image) store.note(p, 'user', 'Mammogram uploaded: {file}', { file: image.name });
+  setBusy(true, t(image ? 'Analysing the mammogram…' : clinical ? 'Estimating the risk…' : 'Heimdall is thinking…'));
   let res;
   try {
-    res = await sendMessage({ sessionId: p.id, message, clinical, image: image && image.file });
+    res = await sendMessage({ sessionId: p.id, message, clinical, image: image && image.file, language: replyLanguage(p) });
   } catch (e) {
     setBusy(false);
-    const ar = /[؀-ۿ]/.test(message);
-    store.say(p, 'err', ar ? 'تعذّر الاتصال بخدمة هايمدال. تأكد أنها تعمل ثم حاول مرة أخرى.' : 'The Heimdall service could not be reached. Check that it is running, then try again.');
+    store.note(p, 'err', 'The Heimdall service could not be reached. Check that it is running, then try again.');
     return;
   }
   setBusy(false);
   for (const r of Array.isArray(res.results) ? res.results : []) {
     const tool = tools[r.tool];
     if (tool && r.status === 'completed') tool.apply(p, r.data || {}, image);
-    else if (!tool) store.say(p, 'status', 'A result from "' + r.tool + '" cannot be shown by this version of the interface.');
+    else if (!tool) store.note(p, 'status', 'A result from "{tool}" cannot be shown by this version of the interface.', { tool: r.tool });
   }
   if (res.text) store.say(p, res.error && !(res.results || []).length ? 'err' : 'ai', res.text);   // with results the text is a full report
 }
@@ -64,7 +72,7 @@ function otherPatientIn(text) {
 
 export function say(text) {
   const p = store.current();
-  if (p) store.say(p, 'err', text);
+  if (p) store.note(p, 'err', text);
 }
 
 export function initialize() {
@@ -76,7 +84,7 @@ export function initialize() {
       const p = store.current();
       store.say(p, 'user', text);
       store.say(p, 'status', /[\u0600-\u06FF]/.test(text)
-        ? 'هذه المحادثة خاصة بملف ' + p.name + '. لمريضة جديدة اضغط "Add patient" ثم أدخل بياناتها هناك.'
+        ? 'هذه المحادثة خاصة بملف ' + p.name + '. لمريضة جديدة اضغط "إضافة مريضة" (Add patient) ثم أدخل بياناتها هناك.'
         : 'This conversation is about ' + p.name + '. For a new patient, use Add patient and enter her details there.');
       input.value = '';
       return;

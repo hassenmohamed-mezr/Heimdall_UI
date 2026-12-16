@@ -2,6 +2,7 @@
 import { loadDemo, removeDemo } from './api.js';
 import * as store from './store.js';
 
+const { t } = window.i18n;
 const $ = id => document.getElementById(id);
 
 function message(text, bad = false) {
@@ -12,14 +13,14 @@ function message(text, bad = false) {
 async function load(button) {
   const label = button.textContent;
   button.disabled = true;
-  button.textContent = 'Loading…';
+  button.textContent = t('Loading…');
   try {
     const { patients } = await loadDemo();
     store.loadDemo(patients);
-    message(patients.length + ' demo patients are on today’s horizon.');
+    message(t('{n} demo patients are on today’s horizon.', { n: patients.length }));
     if ($('sdlg').open) $('sdlg').close();
   } catch {
-    message('The demo day could not be loaded. Check that Heimdall is running.', true);
+    message(t('The demo day could not be loaded. Check that Heimdall is running.'), true);
     if (!$('sdlg').open) $('settings').click();
   } finally {
     button.disabled = false;
@@ -28,15 +29,16 @@ async function load(button) {
 }
 
 export function initialize() {
+  document.addEventListener('langchange', () => message(''));
   $('demo-start').onclick = e => load(e.currentTarget);
   $('demo-load').onclick = e => load(e.currentTarget);
   $('demo-clear').onclick = async () => {
     try {
       await removeDemo();
       store.removeDemo();
-      message('The demo patients were removed.');
+      message(t('The demo patients were removed.'));
     } catch {
-      message('They were not removed: the Heimdall service did not answer.', true);
+      message(t('They were not removed: the Heimdall service did not answer.'), true);
     }
   };
 }

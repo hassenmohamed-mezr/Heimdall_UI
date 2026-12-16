@@ -93,10 +93,11 @@
 
   function example(t) {
     const k = t.n % 4, art = t.querySelector('.art');
-    art.querySelectorAll('.val').forEach((v, j) => { v.textContent = CASES[k][j]; });
+    art.querySelectorAll('.val').forEach((v, j) => { v.textContent = i18n.t(CASES[k][j]); });
     art.querySelectorAll('.tile').forEach((g, j) => { g.style.display = j === k ? '' : 'none'; });
     art.querySelectorAll('.chip').forEach((c, j) => c.classList.toggle('hit', j === k));
   }
+  document.addEventListener('langchange', () => tools.forEach(example));
   function play(t) {
     const art = t.querySelector('.art');
     art.classList.remove('run');

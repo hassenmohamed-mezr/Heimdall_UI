@@ -109,6 +109,13 @@ export function say(p, role, text) {
   changed();
 }
 
+// A line written by the interface itself: kept as its English key and values, so it follows the chosen language.
+export function note(p, role, key, vars) {
+  p.messages.push({ role, text: window.i18n.t(key, vars), key, vars });
+  p.updated = Date.now();
+  changed();
+}
+
 export function setImage(id, value) {
   images.set(id, value);
   listeners.forEach(fn => fn());

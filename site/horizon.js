@@ -16,7 +16,11 @@
   // The area each kind may use, in pixels of the field.
   function area(k) {
     const w = field.clientWidth, h = field.clientHeight, y = line.offsetTop, under = h - y;
-    if (k === 'above') return [Math.min(tag.offsetLeft + tag.offsetWidth + 36, w * .7), w - 28, 24, Math.max(26, y - 30)];
+    if (k === 'above') {                              // keep clear of the words, on whichever side the language puts them
+      const up = [24, Math.max(26, y - 30)];
+      return document.documentElement.dir === 'rtl' ? [28, Math.max(tag.offsetLeft - 36, w * .3), ...up]
+        : [Math.min(tag.offsetLeft + tag.offsetWidth + 36, w * .7), w - 28, ...up];
+    }
     if (k === 'near') return [16, w - 16, y + 20, y + under * .38];
     return [16, w - 16, y + under * .55, h - 10];
   }
@@ -50,6 +54,13 @@
       await wait(rand(300, 2600));
     }
   }
+
+  // Language changed: the amber dots move to the mirrored spot, so none sits on the words.
+  document.addEventListener('langchange', () => dots.forEach(d => {
+    if (kind(d) !== 'above' || !d.at) return;
+    d.at = [field.clientWidth - d.at[0], d.at[1]];
+    d.style.setProperty('--x', 100 * d.at[0] / field.clientWidth + '%');
+  }));
 
   field.classList.add('live');
   let amber = 0;

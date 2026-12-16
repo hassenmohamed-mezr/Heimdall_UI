@@ -1,5 +1,6 @@
 // Team editor: list, edit, reorder and remove members; crop each photo to 4:5 (640x800 JPEG) in the browser.
 (() => {
+  const { t } = i18n;
   const $ = s => document.querySelector(s);
   const roster = $('#roster'), notice = $('#notice');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,30 +11,31 @@
 
   async function call(method, url, body) {
     const r = await fetch(url, { method, body, headers: body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {} });
-    if (r.status === 401) { location.assign('/login?next=/app/team.html'); throw new Error('Sign in again.'); }
+    if (r.status === 401) { location.assign('/login?next=/app/team.html'); throw new Error(t('Sign in again.')); }
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.detail || `Heimdall answered ${r.status}.`);
+    if (!r.ok) throw new Error(data.detail ? t(data.detail) : t('The Heimdall service returned {n}.', { n: r.status }));
     return data;
   }
 
   function render() {
     roster.innerHTML = team.members.map((m, i) => `
       <li class="admin-card member-form" data-id="${esc(m.id)}">
-        <button type="button" class="photo-pick" data-pick="${esc(m.id)}" aria-label="Change the photo of ${esc(m.name)}">
+        <button type="button" class="photo-pick" data-pick="${esc(m.id)}" aria-label="${esc(t('Change the photo of {name}', m))}">
           <img src="${esc(m.photo)}${m.photo ? '?v=' + Date.now() : ''}" alt="" ${m.photo ? '' : 'hidden'}><span>${m.photo ? 'Change photo' : 'Choose photo'}</span>
         </button>
         <div class="fields">
-          <label>Name<input name="name" maxlength="60" required value="${esc(m.name)}"></label>
-          <label><span>Position <span class="opt">(optional)</span></span><input name="role" maxlength="60" value="${esc(m.role)}" placeholder="Leave empty for none"></label>
+          <label>Name<input name="name" dir="auto" maxlength="60" required value="${esc(m.name)}"></label>
+          <label><span>Position <span class="opt">(optional)</span></span><input name="role" dir="auto" maxlength="60" value="${esc(m.role)}" placeholder="Leave empty for none"></label>
         </div>
         <div class="actions">
           <button class="btn solid" data-act="save">Save</button>
-          <button class="btn icon" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Move ${esc(m.name)} up">↑</button>
-          <button class="btn icon" data-act="down" ${i === team.members.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(m.name)} down">↓</button>
+          <button class="btn icon" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="${esc(t('Move {name} up', m))}">↑</button>
+          <button class="btn icon" data-act="down" ${i === team.members.length - 1 ? 'disabled' : ''} aria-label="${esc(t('Move {name} down', m))}">↓</button>
           <button class="btn danger" data-act="remove">Remove</button>
         </div>
       </li>`).join('') || '<li class="empty">No members yet. Add the first one below.</li>';
     $('#slots').value = team.slots;
+    i18n.apply(roster);
   }
 
   async function load() {
@@ -48,14 +50,14 @@
       if (btn.dataset.act === 'save') {
         const fd = new FormData(); fd.append('name', name); fd.append('role', role);
         if (pending.has(id)) fd.append('photo', pending.get(id), 'photo.jpg');
-        team = await call('PUT', `/api/team/${id}`, fd); pending.delete(id); say(`Saved ${name}.`);
+        team = await call('PUT', `/api/team/${id}`, fd); pending.delete(id); say(t('Saved {name}.', { name }));
       } else if (btn.dataset.act === 'remove') {
-        if (!confirm(`Remove ${name} from the Contributors page? This deletes the photo too.`)) return;
-        team = await call('DELETE', `/api/team/${id}`); say(`${name} removed.`);
+        if (!confirm(t('Remove {name} from the Contributors page? This deletes the photo too.', { name }))) return;
+        team = await call('DELETE', `/api/team/${id}`); say(t('{name} removed.', { name }));
       } else {
         const ids = team.members.map(m => m.id), i = ids.indexOf(id), j = btn.dataset.act === 'up' ? i - 1 : i + 1;
         [ids[i], ids[j]] = [ids[j], ids[i]];
-        team = await call('POST', '/api/team/order', JSON.stringify({ ids })); say('Order saved.');
+        team = await call('POST', '/api/team/order', JSON.stringify({ ids })); say(t('Order saved.'));
       }
       render();
     } catch (err) { say(err.message, true); }
@@ -67,14 +69,14 @@
     if (pending.has('new')) fd.append('photo', pending.get('new'), 'photo.jpg');
     try {
       team = await call('POST', '/api/team', fd); pending.delete('new'); f.reset();
-      const pick = f.querySelector('.photo-pick'); pick.querySelector('img').hidden = true; pick.querySelector('span').textContent = 'Choose photo';
-      render(); say('Member added.');
+      const pick = f.querySelector('.photo-pick'); pick.querySelector('img').hidden = true; pick.querySelector('span').textContent = t('Choose photo');
+      render(); say(t('Member added.'));
     } catch (err) { say(err.message, true); }
   });
 
   $('#slots-form').addEventListener('submit', async e => {
     e.preventDefault();
-    try { team = await call('POST', '/api/team/slots', JSON.stringify({ slots: Number($('#slots').value) })); render(); say('Places saved.'); }
+    try { team = await call('POST', '/api/team/slots', JSON.stringify({ slots: Number($('#slots').value) })); render(); say(t('Places saved.')); }
     catch (err) { say(err.message, true); }
   });
 
@@ -89,14 +91,14 @@
 
   file.addEventListener('change', () => {
     const f = file.files[0]; if (!f) return;
-    if (f.size > 15 * 2**20) { say('That photo is larger than 15 MB. Choose a smaller one.', true); return; }
+    if (f.size > 15 * 2**20) { say(t('That photo is larger than 15 MB. Choose a smaller one.'), true); return; }
     const url = URL.createObjectURL(f), im = new Image();
     im.onload = () => {
       img = im; base = Math.max(cv.width / im.width, cv.height / im.height);
       zoom.value = 1; ox = (cv.width - im.width * base) / 2; oy = (cv.height - im.height * base) / 2;
       draw(); dlg.showModal();
     };
-    im.onerror = () => say('That file could not be read as an image.', true);
+    im.onerror = () => say(t('That file could not be read as an image.'), true);
     im.src = url;
   });
 
@@ -130,8 +132,8 @@
     out.toBlob(b => {
       pending.set(target.dataset.pick, b);
       const pv = target.querySelector('img'); pv.src = URL.createObjectURL(b); pv.hidden = false;
-      target.querySelector('span').textContent = 'Change photo';
-      say(target.dataset.pick === 'new' ? 'Photo ready. Press Add member.' : 'Photo ready. Press Save.');
+      target.querySelector('span').textContent = t('Change photo');
+      say(t(target.dataset.pick === 'new' ? 'Photo ready. Press Add member.' : 'Photo ready. Press Save.'));
     }, 'image/jpeg', 0.9);
   });
 
